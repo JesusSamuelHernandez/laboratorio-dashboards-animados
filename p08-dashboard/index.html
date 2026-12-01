@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>P08 · Dashboard glass</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="tema.css" />
+</head>
+<body>
+  <!-- Dashboard dirigido por datos. Se abre con doble clic (sin servidor): todo son scripts clásicos que cuelgan de window.DASH.
+       QUÉ se muestra → config.js · DE DÓNDE salen los datos → datos-demo.js · CÓMO se ve → tema.css · CÓMO se dibuja → widgets/*.js -->
+  <div class="foto" aria-hidden="true"></div>
+  <div class="app">
+    <div class="z-cabecera"></div>
+    <main class="grid">
+      <div class="z-kpis"></div>
+      <div class="z-tend"></div>
+      <div class="z-cosecha"></div>
+      <div class="z-mezcla"></div>
+      <div class="z-lateral"></div>
+      <div class="z-tabla"></div>
+      <div class="z-dive"></div>
+      <div class="z-disp"></div>
+      <div class="z-calor"></div>
+    </main>
+    <div class="z-personalizar"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="nucleo.js"></script>
+  <script src="widgets/barras.js"></script>
+  <script src="widgets/anillos.js"></script>
+  <script src="widgets/resumen.js"></script>
+  <script src="widgets/riego.js"></script>
+  <script src="widgets/lista.js"></script>
+  <script src="widgets/kpi.js"></script>
+  <script src="widgets/tendencia.js"></script>
+  <script src="widgets/tabla.js"></script>
+  <script src="widgets/divergente.js"></script>
+  <script src="widgets/dispersion.js"></script>
+  <script src="widgets/calor.js"></script>
+  <script src="widgets/personalizar.js"></script>
+  <script src="widgets/cabecera.js"></script>
+  <script src="config.js"></script>
+  <script src="datos-demo.js"></script>
+  <script>DASH.montar(document.querySelector('.app'))</script>
+</body>
+</html>

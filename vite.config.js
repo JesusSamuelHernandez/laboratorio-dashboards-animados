@@ -1,11 +1,27 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { resolve } from 'node:path'
+import { cpSync } from 'node:fs'
+
+// Carpetas con HTML autocontenido y <script> clásicos (sin módulos): Vite no las procesa, se copian tal cual a dist/.
+// Se excluyen las fotos de Getty (solo uso personal) y los archivos de prueba.
+const copiarEstatico = (carpetas) => ({
+  name: 'copiar-estatico',
+  apply: 'build',
+  closeBundle() {
+    for (const c of carpetas) {
+      cpSync(resolve(__dirname, c), resolve(__dirname, 'dist', c), {
+        recursive: true,
+        filter: (src) => !/(getty|_prueba)/i.test(src),
+      })
+    }
+  },
+})
 
 // Multi-page: un HTML por prototipo. Añade nuevas entradas aquí.
 export default defineConfig({
   base: './',          // rutas relativas: funciona bajo cualquier subruta (GitHub Pages)
-  plugins: [react()],
+  plugins: [react(), copiarEstatico(['p08-dashboard'])],
   build: {
     rollupOptions: {
       input: {

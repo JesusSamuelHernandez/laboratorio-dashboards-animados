@@ -7,3 +7,15 @@ Thumbs.db
 .claude/
 .env
 .env.*
+
+# Imágenes de referencia de terceros (no se publican)
+legacy/
+# P07: usa una imagen de terceros solo para uso personal; no se publica
+p07-sakura/
+src/p07-sakura/
+
+# P08 se publica, salvo las fotos de Getty (solo uso personal, nunca se suben)
+p08-dashboard/fondo-getty.jpg
+p08-dashboard/getty-original.jpg
+p08-dashboard/gettyimages-*
+p08-dashboard/_prueba*
