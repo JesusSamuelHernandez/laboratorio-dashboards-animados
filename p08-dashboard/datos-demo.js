@@ -13,7 +13,6 @@
      DASH.datos.divergente(estado)  → { subtitulo, unidad, items:[{ nombre, valor, campo }] }
      DASH.datos.dispersion(estado)  → { subtitulo, ejeX, ejeY, grupos[], puntos:[{ nombre, x, y, r, grupo, campo }] }
      DASH.datos.calor(estado)       → { subtitulo, unidad, filas[], columnas[], valores[][] }
-     DASH.datos.mapa(estado)     → { campos:[{id,nombre,cultivo,x,y,estado}], calor:{id:{capa:0..1}} }
 
    Para conectar una API real: sustituye el cuerpo por un fetch y devuelve la misma forma
    (si la función es asíncrona, devuelve una Promesa: el núcleo la espera).
@@ -80,12 +79,6 @@
       { ini: 'DR', titulo: 'Drone survey', texto: `Flight over ${c.nombre} completed`, hace: '1d', tono: 'gris' },
       { ini: 'AP', titulo: 'Ana P.', texto: 'Approved the harvest schedule', hace: '2d' }
     ]
-  }
-
-  D.datos.mapa = () => {
-    const calor = {}
-    CAMPOS.forEach((c) => { const r = rng(sem('map' + c.id)); calor[c.id] = { NDVI: .45 + r() * .5, Moisture: .3 + r() * .6, Yield: .35 + r() * .55, Pivots: c.estado === 'Irrigating' ? .95 : .15 + r() * .3 } })
-    return { campos: CAMPOS.map(({ id, nombre, cultivo, x, y, estado }) => ({ id, nombre, cultivo, x, y, estado })), calor }
   }
 
   /* ---- bloque «cuadro de mando»: indicadores, tendencia, tabla, divergente, dispersión y calor ----

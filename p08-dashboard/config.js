@@ -6,7 +6,7 @@
    tema     (opcional) sustituye variables CSS: { acento:'#7ad0ff', ... }
    widgets  lista en orden; cada uno:
      id       nombre único
-     tipo     nombre del widget (barras, anillos, resumen, riego, lista, mapa, cabecera)
+     tipo     nombre del widget (barras, anillos, resumen, riego, lista, cabecera)
      zona     contenedor de la cuadrícula: cabecera | kpis | tend | cosecha | mezcla | lateral | tabla | dive | disp | calor
      fuente   función de DASH.datos que le entrega los datos
      usa      filtros que, al cambiar, lo vuelven a pintar

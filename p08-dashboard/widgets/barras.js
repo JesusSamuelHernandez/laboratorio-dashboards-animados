@@ -4,22 +4,6 @@
 (() => {
   const D = window.DASH
 
-  // menú desplegable genérico (lo reutilizan otros widgets)
-  D.desplegable = (btn, menu) => {
-    const cerrar = () => { menu.classList.remove('abierto'); btn.setAttribute('aria-expanded', 'false') }
-    const abrir = () => { document.dispatchEvent(new Event('dash-cerrar')); menu.classList.add('abierto'); btn.setAttribute('aria-expanded', 'true') }
-    btn.addEventListener('click', (e) => { e.stopPropagation(); menu.classList.contains('abierto') ? cerrar() : abrir() })
-    document.addEventListener('pointerdown', (e) => { if (menu.isConnected && !menu.contains(e.target) && !btn.contains(e.target)) cerrar() })
-    document.addEventListener('dash-cerrar', () => { if (menu.classList.contains('abierto')) cerrar() })
-    const items = () => [...menu.querySelectorAll('[role="option"], .opc')]
-    const mover = (d) => { const l = items(), i = l.indexOf(document.activeElement); (l[(i + d + l.length) % l.length] || l[0]).focus() }
-    btn.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown') { e.preventDefault(); abrir(); items()[0] && items()[0].focus() } })
-    menu.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { cerrar(); btn.focus() } else if (e.key === 'ArrowDown') { e.preventDefault(); mover(1) } else if (e.key === 'ArrowUp') { e.preventDefault(); mover(-1) }
-    })
-    return { abrir, cerrar }
-  }
-
   D.widgets.barras = {
     montar(el, cfg, ctx) {
       el.classList.add('barras')

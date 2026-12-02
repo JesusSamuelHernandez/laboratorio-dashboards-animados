@@ -1,5 +1,5 @@
 /* Widget CABECERA · marca, buscador, notificaciones y usuario.
-   Interacción: el buscador escribe en el filtro «busqueda» (atenúa campos del mapa); Enter selecciona el primer campo coincidente;
+   Interacción: el buscador escribe en el filtro «busqueda» (atenúa los elementos que no coinciden); Enter selecciona el primer campo coincidente;
    la campana marca las notificaciones como leídas. */
 (() => {
   const D = window.DASH

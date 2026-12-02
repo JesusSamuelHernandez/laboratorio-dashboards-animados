@@ -2,12 +2,17 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { resolve } from 'node:path'
 import { cpSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
 
 // Carpetas con HTML autocontenido y <script> clásicos (sin módulos): Vite no las procesa, se copian tal cual a dist/.
 // Se excluyen las fotos de Getty (solo uso personal) y los archivos de prueba.
 const copiarEstatico = (carpetas) => ({
   name: 'copiar-estatico',
   apply: 'build',
+  buildStart() {
+    // fuentes.js (para «Descargar ZIP» con doble clic) se regenera en cada build: nunca queda desfasado
+    execFileSync(process.execPath, [resolve(__dirname, 'p08-dashboard/generar-fuentes.mjs')], { stdio: 'inherit' })
+  },
   closeBundle() {
     for (const c of carpetas) {
       cpSync(resolve(__dirname, c), resolve(__dirname, 'dist', c), {

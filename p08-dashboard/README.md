@@ -26,7 +26,6 @@ Se abre con **doble clic** en `index.html` (necesita internet solo para GSAP y l
 | `resumen` | 4 tarjetas: `area`, `palos`, `linea`, `medidor` | `{ area:{valor,unidad,badge,serie[]}, palos:{valor,max,badge,serie[]}, linea:{…}, medidor:{valor,etiqueta} }` |
 | `riego` | Plan con segmentos (progreso por tramos) | `{ plan, titulo, agronomo:{ini,nombre}, total, reg }` |
 | `lista` | Lista de avisos/mensajes | `[{ ini, titulo, texto, hace, tono }]` |
-| `mapa` | Foto + marcadores + capas | `{ campos:[{id,nombre,cultivo,x,y,estado}], calor:{ id:{ capa:0..1 } } }` |
 | `kpi` | Fila de tarjetas con número animado, variación y mini-línea | `{ items:[{ etiqueta, valor, dec, prefijo, unidad, delta, invertir, sub, icono, serie[] }] }` |
 | `tendencia` | Línea grande, varias series, tooltip y leyenda que activa series | `{ subtitulo, unidad, etiquetas[], titulos[], series:[{ nombre, valores[], color, discontinua? }] }` |
 | `tabla` | Filas con barras de progreso, ordenable; clic en fila cambia un filtro | `{ columnas:[{id,titulo,tipo:'id'/'texto'/'barra'}], filas:[{…, campo}] }` (barra: 0-100 o null) |
@@ -56,6 +55,7 @@ Guardar:
 - **Descargar ZIP:** baja `dashboard-<tema>.zip` con todo lo necesario para reproducir el aspecto actual en otro proyecto: `index.html` (con el tema y los ajustes incrustados), `tema.css`, `nucleo.js`, `widgets/`, `config.js`, `datos-demo.js`, el fondo (tu foto propia como archivo, o `fondo.jpg`), una copia local de GSAP (`vendor/`), `personalizacion.css` (solo tus ajustes, para usarlos en otro HTML) y un `LEEME.md` con la guía. El panel no viaja en el paquete. Solo la tipografía Inter se sigue pidiendo a Google Fonts.
 - **Copiar CSS:** solo las variables, para pegarlas al final de `tema.css` (la foto propia no se incluye: usa el ZIP).
 - **Abierto con doble clic:** el navegador no deja leer los archivos con `fetch`, así que el ZIP se arma desde `fuentes.js`. Ese archivo se genera con `node generar-fuentes.mjs` (vuelve a ejecutarlo después de editar cualquier archivo del dashboard). Servido por http(s), como en GitHub Pages, no hace falta.
+- **Tipografía del ZIP:** el selector junto a los botones elige Inter (Google Fonts) o la del sistema (el paquete no pide nada a internet). El export quita lo que inyectan herramientas de desarrollo (Live Server, etc.), y si el fondo es un degradado no referencia `fondo.jpg`. `fuentes.js` se regenera solo en cada `vite build`.
 - Cambiar de tema en la cabecera reinicia los ajustes (cada tema trae su paleta).
 - El tono de la foto sale de `--f-sep`, `--f-sat`, `--f-hue` y `--f-br`; la foto, de `--foto-img`.
 

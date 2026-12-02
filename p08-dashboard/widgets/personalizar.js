@@ -141,6 +141,8 @@
             ${des('p-vk', 'Opacidad del vidrio', 10, 200)}${des('p-bl', 'Desenfoque', 0, 60)}
           </details>
 
+          <label class="pers-ayuda" style="display:flex;gap:8px;align-items:center;margin:2px 0 10px">Tipografía del ZIP
+            <select id="p-fuente" aria-label="Tipografía del ZIP"><option value="google">Inter (Google Fonts)</option><option value="sistema">Del sistema (sin internet)</option></select></label>
           <div class="pers-ac">
             <button type="button" class="btn primario" id="p-dl">Descargar ZIP</button>
             <button type="button" class="btn" id="p-css">Copiar CSS</button>
@@ -356,23 +358,28 @@
       const fotoPropia = () => { const m = inline('--foto-img').match(/^url\(\s*["']?data:image\/([a-z0-9.+-]+);base64,([^"')]+)/i); return m ? { ext: m[1].replace('jpeg', 'jpg').replace('svg+xml', 'svg'), b64: m[2] } : null }
 
       // index.html del paquete: el dashboard sin el panel, con el tema y los ajustes incrustados
-      const construirHtml = ({ fotoArchivo, gsapLocal }) => {
+      const construirHtml = ({ fotoArchivo, gsapLocal, fuenteSistema, permitidos }) => {
         const c = raiz.cloneNode(true)
         c.setAttribute('data-fijo', ''); c.setAttribute('data-tema', ctx.estado.tema)
         c.querySelectorAll('[class^="z-"]').forEach((z) => { z.innerHTML = '' })     // los widgets se vuelven a montar al abrir el archivo
         c.querySelectorAll('.z-personalizar, .modal, script[data-fuentes], script[src$="personalizar.js"]').forEach((n) => n.remove())
+        // lo que inyectan herramientas de desarrollo (Live Server, Vite, BrowserSync…) no viaja: solo scripts propios, GSAP y el arranque DASH.montar
+        c.querySelectorAll('script').forEach((n) => { const u = n.getAttribute('src'); if (u ? !(permitidos.includes(u) || /gsap/.test(u)) : !/^\s*DASH\.montar\(/.test(n.textContent)) n.remove() })
+        const quitarComentarios = (nodo) => [...nodo.childNodes].forEach((h) => { if (h.nodeType === 8 && /inject|live|reload/i.test(h.data)) h.remove(); else if (h.nodeType === 1) quitarComentarios(h) })
+        quitarComentarios(c)
+        if (fuenteSistema) c.querySelectorAll('link[href*="fonts.googleapis"], link[href*="fonts.gstatic"]').forEach((n) => n.remove())
         if (gsapLocal) c.querySelectorAll('script[src*="gsap"]').forEach((n) => n.setAttribute('src', gsapLocal))
         if (fotoArchivo) c.style.setProperty('--foto-img', `url("${fotoArchivo}")`)
         return '<!DOCTYPE html>\n' + c.outerHTML
       }
 
       const lista = (arr) => arr.map((x) => `- \`${x}\``).join('\n')
-      const construirLeeme = ({ tema, archivos, foto, gsapLocal }) => {
+      const construirLeeme = ({ tema, archivos, foto, gsapLocal, fuenteSistema }) => {
         const vars = VARS.filter((k) => inline(k) && !/data:/.test(inline(k))).map((k) => `| \`${k}\` | \`${inline(k)}\` |`).join('\n')
         return `# Dashboard «glass» · tema ${tema}
 
 Generado el ${new Date().toLocaleString('es-MX')} desde el panel **Personalizar**.
-Se abre con **doble clic en \`index.html\`**. ${gsapLocal ? 'GSAP va incluido (\`vendor/\`); solo la tipografía Inter se pide a Google Fonts.' : 'Necesita internet para GSAP y la tipografía Inter.'}
+Se abre con **doble clic en \`index.html\`**. ${gsapLocal ? 'GSAP va incluido (\`vendor/\`); ' + (fuenteSistema ? 'la tipografía es la del sistema: no se pide nada a internet.' : 'solo la tipografía Inter se pide a Google Fonts.') : 'Necesita internet para GSAP' + (fuenteSistema ? '.' : ' y la tipografía Inter.')}
 
 ## Qué contiene
 ${lista(archivos)}
@@ -409,7 +416,7 @@ ${foto ? 'La foto de fondo es la que elegiste (`' + foto + '`); revisa que tenga
           const rel = (u) => u && !/^(https?:)?\/\//.test(u) && !u.startsWith('data:')
           const scripts = [...document.querySelectorAll('script[src]')].map((s) => s.getAttribute('src')), estilos = [...document.querySelectorAll('link[rel="stylesheet"][href]')].map((l) => l.getAttribute('href'))
           const locales = [...estilos, ...scripts].filter((u) => rel(u) && !/personalizar\.js$/.test(u) && !/fuentes\.js$/.test(u))
-          const mia = fotoPropia(), usaFoto = !/gradient/.test(prop('--foto-fondo'))
+          const mia = fotoPropia(), usaFoto = !/gradient/.test(prop('--foto-fondo')), fuenteSistema = q('p-fuente').value === 'sistema'
           const fotoArchivo = mia ? 'fondo-personal.' + mia.ext : null
 
           // GSAP: se intenta incluir una copia local para que el paquete funcione sin internet
@@ -419,6 +426,7 @@ ${foto ? 'La foto de fondo es la que elegiste (`' + foto + '`); revisa que tenga
 
           for (const u of locales) {
             let t = await leerArchivo(u, false)
+            if (/(^|\/)tema\.css$/.test(u) && !mia && !usaFoto) t = t.replace('--foto-img:url("fondo.jpg")', '--foto-img:none')   // fondo con degradado: sin referencia a una imagen que no viaja
             if (/(^|\/)config\.js$/.test(u)) t = t.split('\n').filter((l) => !/id:\s*'personalizar'/.test(l)).join('\n')   // el panel no viaja en el paquete
             archivos.push({ ruta: u, datos: enc.encode(t) })
           }
@@ -426,8 +434,8 @@ ${foto ? 'La foto de fondo es la que elegiste (`' + foto + '`); revisa que tenga
           else if (usaFoto) archivos.push({ ruta: 'fondo.jpg', datos: await leerArchivo('fondo.jpg', true) })
 
           archivos.push({ ruta: 'personalizacion.css', datos: enc.encode(`/* Ajustes del panel Personalizar. Enlázalo después de tema.css y pon <html data-tema="${T}">. */\n` + bloqueCss(fotoArchivo)) })
-          archivos.unshift({ ruta: 'index.html', datos: enc.encode(construirHtml({ fotoArchivo, gsapLocal })) })
-          archivos.push({ ruta: 'LEEME.md', datos: enc.encode(construirLeeme({ tema: T, archivos: archivos.map((a) => a.ruta).concat('LEEME.md'), foto: fotoArchivo, gsapLocal })) })
+          archivos.unshift({ ruta: 'index.html', datos: enc.encode(construirHtml({ fotoArchivo, gsapLocal, fuenteSistema, permitidos: locales })) })
+          archivos.push({ ruta: 'LEEME.md', datos: enc.encode(construirLeeme({ tema: T, archivos: archivos.map((a) => a.ruta).concat('LEEME.md'), foto: fotoArchivo, gsapLocal, fuenteSistema })) })
 
           const blob = crearZip(archivos.map((a) => ({ ruta: raizPaq + a.ruta, datos: a.datos })))
           const url = URL.createObjectURL(blob)
