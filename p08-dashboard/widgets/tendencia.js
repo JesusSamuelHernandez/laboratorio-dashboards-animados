@@ -67,6 +67,9 @@
           h += `<path class="ln${s.discontinua ? ' disc' : ''}" d="${ruta}" style="stroke:${s.color}"/>`
           if (marcas) h += pts.map((p) => `<circle class="dsh-marca" cx="${p[0]}" cy="${p[1]}" r="3" style="fill:${s.color}"/>`).join('')
         })
+        // punto elegido por el filtro (cfg.filtro): línea punteada + marcadores resaltados
+        const sk = cfg.filtro ? ctx.estado[cfg.filtro] : '', isel = sk != null && sk !== '' ? (d.claves || d.etiquetas).indexOf(sk) : -1
+        if (isel >= 0) h += `<line class="dsh-sel" x1="${X(isel)}" x2="${X(isel)}" y1="${M.t}" y2="${M.t + ih}"/>` + vis.map(({ s }) => `<circle class="dsh-sel-p" cx="${X(isel)}" cy="${Y(s.valores[isel])}" r="5.5" style="fill:${s.color}"/>`).join('')
         h += `<line class="vl" y1="${M.t}" y2="${M.t + ih}"/>` + vis.map(({ s }) => `<circle class="hp" r="5" style="fill:${s.color}"/>`).join('')
         svg.innerHTML = h
         svg.classList.toggle('anim', !!anim && !D.reduce)
@@ -109,4 +112,5 @@
       }
     }
   }
+  D.widgets.lineas = D.widgets.tendencia      // alias: el mismo widget también se llama «lineas»
 })()

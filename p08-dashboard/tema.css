@@ -505,3 +505,27 @@ button { font:inherit; color:inherit; }
 .dsh-plantilla .dsh-fila.fsel { background:color-mix(in srgb, var(--acento) 9%, transparent); }
 .dsh-plantilla .dsh-cuerpo { display:flex; flex-direction:column; gap:4px; margin-top:12px; }
 .hay-sel .dsh-fila:not(.fsel) { opacity:.6; }
+
+/* ---- widgets filtros y cuadricula (clases dsh-) ---- */
+.dsh-filtros { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.dsh-controles { display:flex; flex-wrap:wrap; gap:10px; } .dsh-controles:empty { display:none; }
+.dsh-chips { display:flex; flex-wrap:wrap; gap:8px; } .dsh-chips:empty { display:none; }
+.dsh-chip { display:inline-flex; align-items:center; gap:8px; height:34px; padding:0 8px 0 14px; border:0; border-radius:999px; cursor:pointer; font-size:12.5px; color:var(--txt); background:color-mix(in srgb, var(--acento) 16%, transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--acento) 40%, transparent); }
+.dsh-chip i { font-style:normal; width:18px; height:18px; display:grid; place-items:center; border-radius:50%; background:rgba(var(--w),.14); line-height:1; }
+.dsh-chip:hover i { background:rgba(var(--w),.3); }
+.dsh-limpiar { height:34px; font-size:12.5px; border-radius:999px; }
+.dsh-cuerpo-c { display:flex; flex-wrap:wrap; gap:22px; align-items:center; margin-top:14px; }
+.dsh-rej { display:grid; gap:4px; width:min(100%, 260px); flex:0 0 auto; }
+.dsh-cuadro { display:block; aspect-ratio:1; border-radius:4px; cursor:pointer; transition:opacity .25s, transform .25s; outline:none; }
+.dsh-cuad.dsh-foco .dsh-cuadro:not(.dsh-on) { opacity:.3; }
+.dsh-cuadro.dsh-on { transform:scale(1.12); }
+.dsh-cuadro:focus-visible, .dsh-item:focus-visible { outline:2px solid var(--acento); outline-offset:2px; }
+.dsh-leyenda { flex:1 1 150px; display:flex; flex-direction:column; gap:6px; min-width:0; }
+.dsh-item { display:grid; grid-template-columns:12px 1fr auto; gap:10px; align-items:center; padding:6px 8px; border-radius:10px; cursor:pointer; font-size:13px; color:var(--t1); outline:none; transition:background .2s; }
+.dsh-item i { width:12px; height:12px; border-radius:4px; display:block; } .dsh-item b { font-weight:500; color:var(--txt); }
+.dsh-item.on, .dsh-item.fsel { background:color-mix(in srgb, var(--acento) 10%, transparent); }
+.dsh-rej.hay-sel .dsh-cuadro:not(.fsel), .dsh-leyenda.hay-sel .dsh-item:not(.fsel) { opacity:.45; }
+
+.tsvg .dsh-sel { stroke:var(--acento); stroke-width:1.5; stroke-dasharray:4 4; pointer-events:none; }
+.tsvg .dsh-sel-p { stroke:var(--txt); stroke-width:2; pointer-events:none; }
+.dsh-limpiar[hidden], .dsh-chips[hidden] { display:none; }

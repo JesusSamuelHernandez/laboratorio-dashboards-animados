@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "carga": [
     "tema.css",
     "nucleo.js",
@@ -19,6 +19,8 @@
     "datos-demo.js"
   ],
   "extras": [
+    "widgets/filtros.js",
+    "widgets/cuadricula.js",
     "VERSION",
     "CAMBIOS.md",
     "CONTRATOS.md",

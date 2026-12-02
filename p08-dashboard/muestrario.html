@@ -40,13 +40,15 @@
   <script src="widgets/tabla.js"></script>
   <script src="widgets/divergente.js"></script>
   <script src="widgets/calor.js"></script>
+  <script src="widgets/cuadricula.js"></script>
+  <script src="widgets/filtros.js"></script>
   <script src="widgets/cabecera.js"></script>
   <script src="widgets/_plantilla.js"></script>
   <script>
   (() => {
     const D = window.DASH, N = (n, f) => Array.from({ length: n }, (_, i) => f(i))
     const COL = ['var(--acento)', 'var(--c2)', 'var(--c3)', '#a78bfa', '#f472b6', '#34d399', '#facc15']
-    D.estado.demo = ''; D.estado.mu_p = 6; D.estado.mu_o = 'tiempo'
+    D.estado.demo = ''; D.estado.mu_p = 6; D.estado.mu_o = 'tiempo'; D.estado.mu_a = 'norte'; D.estado.mu_b = ''
     fetch('VERSION').then((r) => r.text()).then((t) => { document.getElementById('mu-ver').textContent = 'v' + t.trim() }).catch(() => {})
     document.getElementById('mu-tema').addEventListener('change', (e) => { document.documentElement.dataset.tema = e.target.value })
 
@@ -66,6 +68,11 @@
         datos: (n, completo, dos) => ({ subtitulo: dos ? 'Dos valores' : 'Valor con signo', unidad: dos ? '' : '%', items: N(n, (i) => (dos ? { nombre: 'Grupo ' + (i + 1), izq: 20 + (i * 7) % 40, der: 15 + (i * 11) % 45 } : { nombre: 'Elemento ' + (i + 1), valor: i % 2 ? (i * 3) % 20 : -((i * 3) % 20) })) }), dos: true },
       { tipo: 'anillos', nota: 'Cualquier número de elementos: los radios se calculan.', cfg: { titulo: 'Anillos', filtro: 'demo' },
         datos: (n) => ({ total: 1000, unidadTotal: 'Total', items: N(n, (i) => ({ nombre: 'Categoría ' + (i + 1), pct: Math.max(8, 70 - i * 9), color: COL[i % COL.length] })) }) },
+      { tipo: 'cuadricula', nota: 'Matriz de 10 × 10 (1 % por cuadro); el reparto por resto mayor suma siempre 100.', cfg: { titulo: 'Cuadrícula', filtro: 'demo' },
+        datos: (n) => ({ subtitulo: 'Reparto de 100 cuadros', items: N(n, (i) => ({ nombre: 'Categoría ' + (i + 1), valor: n === 1 ? 100 : Math.max(1, 47 - i * 11) + (i % 2) * .6 })) }) },
+      { tipo: 'filtros', nota: 'Selectores, chips de filtros activos y «Limpiar filtros».', cfg: { sinVidrio: true }, casos: [
+        ['Con selectores', { controles: [{ filtro: 'mu_a', etiqueta: 'Región', opciones: [['norte', 'Norte'], ['sur', 'Sur'], ['centro', 'Centro']] }, { filtro: 'mu_b', etiqueta: 'Canal', opciones: [['web', 'Web'], ['tienda', 'Tienda']] }] }],
+        ['Solo chips (el filtro lo fija otro widget)', { controles: [{ filtro: 'demo', etiqueta: 'Elemento' }] }]] },
       { tipo: 'cabecera', nota: 'Buscador, campana y usuario solo aparecen si se piden.', cfg: { sinVidrio: true }, casos: [['Mínima', { titulo: 'Mi tablero' }], ['Completa', { titulo: 'Mi tablero', punto: true, icono: 'hoja', buscador: { filtro: 'busca' }, campana: true, usuario: { ini: 'AB', nombre: 'Ana B.', rol: 'Analista' }, selector: { filtro: 'demo', etiqueta: 'Elemento', opciones: [['', 'Todos'], ['a', 'Opción A'], ['b', 'Opción B']] } }]] },
       { tipo: 'plantilla', nota: 'widgets/_plantilla.js: el punto de partida de un widget propio (clic fija el filtro; segundo clic lo quita).', cfg: { titulo: 'Plantilla', filtro: 'demo' },
         datos: (n) => ({ subtitulo: 'Una barra por elemento', items: N(n, (i) => ({ nombre: 'Elemento ' + (i + 1), valor: 20 + ((i * 13) % 70) })) }) }

@@ -25,10 +25,10 @@
      Todo texto visible (también aria-label, title y placeholder) sale de aquí, en español por defecto.
      Se sobrescribe por widget (cfg.textos) o para todo el tablero (DASH.config.textos); admite {variables}. */
   D.textos = {
-    sinDatos: 'Sin datos', sinValor: 'Sin dato', ampliar: 'Ampliar gráfica', ampliarTabla: 'Ampliar tabla', cerrarAmpliada: 'Cerrar vista ampliada', vistaAmpliada: 'Vista ampliada',
+    sinDatos: 'Sin datos', todos: 'Todos', sinValor: 'Sin dato', ampliar: 'Ampliar gráfica', ampliarTabla: 'Ampliar tabla', cerrarAmpliada: 'Cerrar vista ampliada', vistaAmpliada: 'Vista ampliada',
     buscar: 'Buscar…', buscarEtiqueta: 'Buscar', notificaciones: 'Notificaciones', tema: 'Tema de color', selector: 'Selector', series: 'Series',
     periodo: 'Periodo', periodoItem: '{n}', ajustes: 'Ajustes de la gráfica', ajustesMenu: 'Ajustes', metrica: 'Métrica', orden: 'Orden', cronologico: 'Cronológico', mayorMenor: 'Mayor a menor',
-    debajo: 'Menos', encima: 'Más', valor: 'Valor', cuadricula: 'Cuadrícula', quitarFiltro: 'Quitar filtro'
+    debajo: 'Menos', encima: 'Más', valor: 'Valor', cuadricula: 'Cuadrícula', quitarFiltro: 'Quitar filtro {nombre}', limpiarFiltros: 'Limpiar filtros'
   }
   D.t = (clave, vars, cfg) => {
     const c = cfg && cfg.textos && cfg.textos[clave], g = D.config.textos && D.config.textos[clave]

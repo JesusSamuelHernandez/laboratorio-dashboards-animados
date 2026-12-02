@@ -2,6 +2,11 @@
 
 Versión actual: ver el archivo `VERSION`. Al actualizar el paquete en otro proyecto, revisa esta lista y reemplaza **solo** los archivos del catálogo (`tema.css`, `nucleo.js`, `widgets/*.js`, `widgets/ejemplos/`); tu `config.js`, tus datos y `widgets/propios/` no se tocan.
 
+## 1.1.0
+- Nuevos widgets del catálogo: **`filtros`** (selectores, chips de filtros activos y «Limpiar filtros») y **`cuadricula`** (matriz 10 × 10 con reparto por resto mayor; utilidad pública `DASH.repartir`). El ZIP los incluye en `widgets/`; para usarlos, añade su `<script>` y declara el widget en `config.js`.
+- `tendencia` marca el punto elegido por el filtro y se registra también como `lineas`.
+- Textos nuevos: `todos`, `limpiarFiltros`, `quitarFiltro` (ahora con `{nombre}`).
+
 ## 1.0.0
 Primera versión pensada para adoptarse en otros proyectos.
 

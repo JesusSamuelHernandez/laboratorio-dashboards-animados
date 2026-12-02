@@ -10,6 +10,7 @@
 - **Encabezado y controles:** `.enc`, `.ctls`, `.sub`, `.btn`, `.amp`, `.sel`, `.menu`, `.abierto`, `.opc`, `.seg`.
 - **Estado:** `.fsel` (elemento elegido por un filtro), `.hay-sel` (contenedor con algo elegido: atenúa el resto), `.sin-datos` y `.est-vacio` (estado vacío), `.on`.
 - **Gráficas:** `.col`, `.barra`, `.cols`, `.ejey`, `.leg`, `.leyenda`, `.lt`, `.lt-i`, `.tt` (tooltip), `.tip`, `.lienzo`, `.tsvg`, `.dsh-marca`, `.dv*`, `.cl-*`, `.tabla*`, `.c-*`, `.kpi*`, `.arco*`.
+- **Nuevos (prefijo `dsh-`):** `.dsh-filtros`, `.dsh-controles`, `.dsh-chips`, `.dsh-chip`, `.dsh-limpiar`, `.dsh-cuad`, `.dsh-rej`, `.dsh-cuadro`, `.dsh-leyenda`, `.dsh-item`, `.dsh-sel`, `.dsh-sel-p`, `.dsh-marca`, `.dsh-plantilla`.
 - **Cabecera:** `.cab`, `.logo`, `.busca`, `.camp`, `.usr`, `.av`, `.csel`, `.tsel`.
 
 `.mk` (marcador de mapa) y el resto del estilo del mapa se eliminaron: ya no existen.

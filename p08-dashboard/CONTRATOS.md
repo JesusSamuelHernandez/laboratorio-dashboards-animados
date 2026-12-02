@@ -6,7 +6,7 @@ Qué recibe cada widget, qué opciones acepta y cómo se comporta. Para ver todo
 
 | Nivel | Widgets | Qué se promete |
 |---|---|---|
-| **A · Núcleo** | `kpi`, `barras`, `tendencia`, `tabla`, `calor`, `divergente`, `anillos`, `cabecera` | Se adaptan **solo con configuración**: textos, nombres de filtro, formato, datos opcionales, estado vacío y filtro por clic. Están en `widgets/`. |
+| **A · Núcleo** | `kpi`, `barras`, `tendencia` (alias `lineas`), `tabla`, `calor`, `divergente`, `anillos`, `cuadricula`, `filtros`, `cabecera` | Se adaptan **solo con configuración**: textos, nombres de filtro, formato, datos opcionales, estado vacío y filtro por clic. Están en `widgets/`. |
 | **B · Ejemplos** | `resumen`, `riego`, `lista`, `dispersion` | Ejemplos de dominio (agricultura). No se promete que se adapten; cópialos y cámbialos. Están en `widgets/ejemplos/`. |
 | **C · Propios** | los tuyos | Los escribes en `widgets/propios/` a partir de `widgets/_plantilla.js`, **sin editar** los de los niveles A y B. |
 
@@ -75,7 +75,7 @@ zonas: {
 ## `tendencia` · líneas
 - **Datos:** `{ subtitulo?, unidad?, etiquetas[], titulos?[], claves?[], series: [{ nombre, valores[], color, discontinua?, area? }] }` — `etiquetas[i] = ''` = sin marca en el eje.
 - **Config:** `titulo`, `decimales?` (1), `curva: 'auto' | 'suave' | 'recta'` (auto: **recta con marcadores si hay 6 puntos o menos** —una curva suave con pocos puntos inventa trayectorias—, suave si no), `filtro?` (clic en un punto).
-- **Interacción:** cursor con tooltip; la leyenda enciende y apaga series.
+- **Interacción:** cursor con tooltip; la leyenda enciende y apaga series; con `filtro`, un clic en un punto lo elige (línea punteada y marcadores resaltados; pon el filtro en `usa`). El widget también se registra como `lineas`.
 - **Vacío:** `series: []` → «Sin datos».
 
 ## `tabla` · filas con barras de progreso, ordenable
@@ -98,6 +98,18 @@ zonas: {
 - **Datos:** `{ total?, unidadTotal?, items: [{ nombre, pct, color, clave? }] }` — cualquier número de elementos: los radios se calculan.
 - **Config:** `titulo`, `subtitulo?`, `filtro?` (clic en la leyenda).
 - **Vacío:** `items: []` → «Sin datos».
+
+## `cuadricula` · matriz de cuadros (10 × 10)
+- **Datos:** `{ subtitulo?, items: [{ nombre, valor | pct, color?, clave? }] }` — `valor` es la parte de cada categoría; no hace falta que sumen 100.
+- **Reparto:** por el **método del resto mayor**: los cuadros suman siempre `lado²` (100) aunque haya decimales. La utilidad `DASH.repartir(partes, total)` queda pública.
+- **Config:** `titulo`, `lado?` (10), `decimales?` (0), `colores?` (para los items sin color), `filtro?` (clic en un cuadro o en la leyenda; segundo clic lo quita).
+- **Vacío:** `items: []` o todo en cero → «Sin datos».
+
+## `filtros` · selectores, chips y «Limpiar filtros»
+- **Datos:** ninguno (lee y escribe `DASH.estado`); opcionalmente la función de datos puede devolver `{ controles: [...] }` para opciones dinámicas.
+- **Config:** `controles: [{ filtro, etiqueta, opciones?: [[valor, nombre]] }]` — con `opciones` se dibuja un selector (si no traen la opción `''` se añade «Todos»); sin `opciones` solo aporta el chip y el «limpiar» (útil para un filtro que fijan otros widgets al hacer clic). `chips: true` (por defecto) y `limpiar: true` (por defecto) se pueden apagar. Pon los filtros de `controles` en `usa`.
+- **Textos:** `limpiarFiltros`, `todos`, `quitarFiltro` (`'Quitar filtro {nombre}'`).
+- **Zona sugerida:** `{ arriba: true }` o a todo el ancho de la cuadrícula, con `sinVidrio: true`.
 
 ## `cabecera` · barra superior
 - **Config (todo opcional):** `titulo`, `punto: true`, `logo: 'url'` o `icono: 'nombre de DASH.ic'`, `alt`, `buscador: { filtro, placeholder? }`, `campana: true`, `usuario: { ini, nombre, rol? }`, `selector: { filtro, etiqueta, opciones: [[id, nombre]] }`.

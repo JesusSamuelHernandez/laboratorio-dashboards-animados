@@ -14,7 +14,7 @@ const rutas = [...html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"]+)
   .filter((r) => !/^(https?:)?\/\//.test(r) && !/personalizar\.js$/.test(r) && !/fuentes\.js$/.test(r))
 
 // Archivos que acompañan al paquete aunque index.html no los cargue (documentación, muestrario, plantilla de widget propio)
-const EXTRAS = ['VERSION', 'CAMBIOS.md', 'CONTRATOS.md', 'INTEGRACION.md', 'CLASES.md', 'muestrario.html', 'widgets/_plantilla.js']
+const EXTRAS = ['widgets/filtros.js', 'widgets/cuadricula.js', 'VERSION', 'CAMBIOS.md', 'CONTRATOS.md', 'INTEGRACION.md', 'CLASES.md', 'muestrario.html', 'widgets/_plantilla.js']
 const version = readFileSync(resolve(raiz, 'VERSION'), 'utf8').trim()
 // manifiesto.json: versión, orden de carga (sale de index.html: es la única fuente) y extras
 const manifiesto = { version, carga: rutas, extras: EXTRAS }

@@ -10,6 +10,7 @@ Se abre con **doble clic** en `index.html` (necesita internet solo para GSAP y l
 | `datos-demo.js` | De dónde salen los datos | **Sí** (o un adaptador a tu API) |
 | `tema.css` (`:root`) | Colores, radios, desenfoque | Solo las variables si quieres otro color |
 | `widgets/*.js` | Los widgets del catálogo (nivel A: se adaptan por configuración) | No |
+| `widgets/filtros.js`, `widgets/cuadricula.js` | Widgets del catálogo que la demo no usa (selectores y chips de filtros; matriz de 10 × 10). Se cargan con su `<script>` cuando los necesites; míralos en `muestrario.html` | No |
 | `widgets/ejemplos/` | Widgets de dominio de ejemplo (nivel B): `resumen`, `riego`, `lista`, `dispersion` | Cópialos y cámbialos |
 | `widgets/_plantilla.js` | Punto de partida para escribir un widget propio (nivel C) | Cópiala |
 | `CONTRATOS.md`, `INTEGRACION.md`, `CLASES.md`, `CAMBIOS.md`, `VERSION`, `manifiesto.json` | Qué acepta cada widget, cómo conectar tus datos, clases reservadas, cambios, versión y orden de carga | No (léelos) |
