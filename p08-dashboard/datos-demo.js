@@ -120,7 +120,7 @@
     const r = rng(sem('tabla' + e.periodo))
     const v = (b) => Math.round(Math.min(98, Math.max(32, b + (r() - .5) * 40)))
     return {
-      columnas: [{ id: 'id', titulo: 'LOT', tipo: 'id' }, { id: 'nombre', titulo: 'Field · crop', tipo: 'texto' },
+      columnas: [{ id: 'id', titulo: 'LOT', tipo: 'id' }, { id: 'nombre', titulo: 'Field · crop', tipo: 'texto', ancho: '33%' },
         { id: 'riego', titulo: 'Irrigation coverage', tipo: 'barra' }, { id: 'nutri', titulo: 'Nutrient level', tipo: 'barra' }, { id: 'plagas', titulo: 'Pest control', tipo: 'barra' }],
       filas: LOTES.map(([cid, l, nom], i) => ({ id: `${cid}-${l}`, campo: cid, nombre: `${nom} · ${cultivoDe(cid).toUpperCase()}`, riego: v(76), nutri: v(70), plagas: i % 3 === 2 ? null : v(66) }))
     }

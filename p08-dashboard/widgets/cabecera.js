@@ -1,19 +1,27 @@
-/* Widget CABECERA · marca, buscador, notificaciones y usuario.
-   Interacción: el buscador escribe en el filtro «busqueda» (atenúa los elementos que no coinciden); Enter selecciona el primer campo coincidente;
-   la campana marca las notificaciones como leídas. */
+/* Widget CABECERA · marca, selector, tema y, si se piden, buscador, notificaciones y usuario.
+   Config (todo opcional):
+     titulo | marca   texto de la marca;  punto:true añade un punto de color;  logo:'url' (imagen) o icono:'nombre de DASH.ic';  alt: texto alternativo del logo
+     buscador:{ filtro, placeholder? }   caja de búsqueda que escribe en ese filtro (Enter elige la primera opción del selector que coincida)
+     campana:true                        botón de notificaciones (marca como leídas con un clic)
+     usuario:{ ini, nombre, rol }        bloque de usuario
+     selector:{ filtro, etiqueta, opciones:[[id, nombre]] }   selector desplegable ligado a un filtro
+     textos                              sobrescribe los textos (buscar, buscarEtiqueta, notificaciones, tema, selector)
+   Sin buscador, campana ni usuario no se dibujan. */
 (() => {
   const D = window.DASH
   D.widgets.cabecera = {
     montar(el, cfg, ctx) {
       el.classList.add('cab')
+      const B = cfg.buscador, U = cfg.usuario, titulo = cfg.titulo != null ? cfg.titulo : cfg.marca || ''
+      const marca = cfg.logo ? `<i class="logo-img"><img src="${D.esc(cfg.logo)}" alt="${D.esc(cfg.alt || '')}" /></i>` : cfg.icono ? `<i>${D.ic[cfg.icono] || ''}</i>` : ''
       el.innerHTML = `
-        <div class="logo"><i>${D.ic.hoja}</i><span>${cfg.marca}<b>.</b></span></div>
-        <label class="busca">${D.ic.lupa}<input type="search" placeholder="${cfg.placeholder || 'Search…'}" aria-label="Buscar" /></label>
+        <div class="logo">${marca}${titulo ? `<span>${D.esc(titulo)}${cfg.punto ? '<b>.</b>' : ''}</span>` : ''}</div>
+        ${B ? `<label class="busca">${D.ic.lupa}<input type="search" placeholder="${D.esc(B.placeholder || D.t('buscar', null, cfg))}" aria-label="${D.esc(D.t('buscarEtiqueta', null, cfg))}" /></label>` : ''}
         <span class="esp"></span>
-        ${cfg.selector ? `<div class="sel csel"><button type="button" class="btn" aria-haspopup="listbox" aria-expanded="false" aria-label="${cfg.selector.etiqueta || 'Selector'}"><span class="txt"></span>${D.ic.chevron}</button><div class="menu" role="listbox"></div></div>` : ''}
-        ${D.config.temas ? `<div class="sel tsel"><button type="button" class="btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Tema de color"><i class="muestra"></i><span class="txt"></span>${D.ic.chevron}</button><div class="menu" role="listbox"></div></div>` : ''}
-        <div class="camp"><button type="button" class="btn" aria-label="Notificaciones" style="border-radius:50%;padding:0">${D.ic.campana}</button><i class="punto"></i></div>
-        <div class="usr"><span class="av">${cfg.usuario.ini}</span><div><b>${cfg.usuario.nombre}</b><small>${cfg.usuario.rol}</small></div></div>`
+        ${cfg.selector ? `<div class="sel csel"><button type="button" class="btn" aria-haspopup="listbox" aria-expanded="false" aria-label="${D.esc(cfg.selector.etiqueta || D.t('selector', null, cfg))}"><span class="txt"></span>${D.ic.chevron}</button><div class="menu" role="listbox"></div></div>` : ''}
+        ${D.config.temas ? `<div class="sel tsel"><button type="button" class="btn" aria-haspopup="listbox" aria-expanded="false" aria-label="${D.esc(D.t('tema', null, cfg))}"><i class="muestra"></i><span class="txt"></span>${D.ic.chevron}</button><div class="menu" role="listbox"></div></div>` : ''}
+        ${cfg.campana ? `<div class="camp"><button type="button" class="btn" aria-label="${D.esc(D.t('notificaciones', null, cfg))}" style="border-radius:50%;padding:0">${D.ic.campana}</button><i class="punto"></i></div>` : ''}
+        ${U ? `<div class="usr"><span class="av">${D.esc(U.ini || '')}</span><div><b>${D.esc(U.nombre || '')}</b>${U.rol ? `<small>${D.esc(U.rol)}</small>` : ''}</div></div>` : ''}`
       const S = cfg.selector
       if (S) {
         const menu = el.querySelector('.csel .menu'), txt = el.querySelector('.csel .txt')
@@ -31,13 +39,14 @@
         D.on((k) => { if (k === 'tema') marcar() }); marcar()
       }
       const inp = el.querySelector('input')
-      inp.addEventListener('input', () => ctx.set('busqueda', inp.value))
-      inp.addEventListener('keydown', (e) => {
-        if (e.key !== 'Enter') return
-        if (!S) return
-        const q = inp.value.trim().toLowerCase(), o = S.opciones.find((x) => x[1].toLowerCase().includes(q) || x[0].toLowerCase() === q); if (o) ctx.set(S.filtro, o[0])
-      })
-      el.querySelector('.camp .btn').addEventListener('click', () => el.querySelector('.camp').classList.toggle('leida'))
+      if (inp && B && B.filtro) {
+        inp.addEventListener('input', () => ctx.set(B.filtro, inp.value))
+        inp.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter' || !S) return
+          const q = inp.value.trim().toLowerCase(), o = S.opciones.find((x) => x[1].toLowerCase().includes(q) || String(x[0]).toLowerCase() === q); if (o) ctx.set(S.filtro, o[0])
+        })
+      }
+      const camp = el.querySelector('.camp .btn'); if (camp) camp.addEventListener('click', () => el.querySelector('.camp').classList.toggle('leida'))
       return {}
     }
   }

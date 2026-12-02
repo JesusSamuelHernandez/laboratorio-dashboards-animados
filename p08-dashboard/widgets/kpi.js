@@ -1,13 +1,14 @@
 /* Widget KPI · una fila de tarjetas con número animado, variación y mini-línea.
-   Datos: { items:[{ etiqueta, valor, dec, prefijo, unidad, delta(%), invertir, sub, icono, serie[] }] }
+   Datos: { items:[{ etiqueta, valor, dec, prefijo, unidad, delta?(%), invertir?, sub?, icono?, serie?[] }] }
+   - Solo etiqueta y valor son obligatorios: sin delta no hay etiqueta de variación; con menos de 2 puntos en serie no hay mini-línea.
    - delta: variación en %; verde si es positiva, coral si es negativa. Con invertir:true se invierte (p. ej. «gastar menos agua» es bueno).
-   - icono: nombre de DASH.ic.   Config: (nada obligatorio) */
+   - icono: nombre de DASH.ic (opcional).   Config: textos (opcional). Con items:[] muestra «Sin datos». */
 (() => {
   const D = window.DASH
   let uid = 0
 
   D.widgets.kpi = {
-    montar(el) {
+    montar(el, cfg) {
       el.classList.add('kpis')
       const rej = D.h('div', 'kpi-rej'); el.appendChild(rej)
       let tarjetas = []
@@ -29,19 +30,24 @@
 
       return {
         actualizar(d) {
-          if (tarjetas.length !== d.items.length) crear(d.items.length)
-          d.items.forEach((it, i) => {
+          const items = (d && d.items) || []
+          if (D.vacio(el, cfg, !items.length)) return
+          if (tarjetas.length !== items.length) crear(items.length)
+          items.forEach((it, i) => {
             const c = tarjetas[i], q = (s) => c.querySelector(s)
             q('.et').textContent = it.etiqueta
-            q('.ic').innerHTML = D.ic[it.icono] || D.ic.barras
+            q('.ic').innerHTML = it.icono ? (D.ic[it.icono] || '') : ''
             q('.pre').textContent = it.prefijo || ''; q('.u').textContent = it.unidad || ''
             D.animarNumero(q('.n'), it.valor, it.dec || 0, .9)
-            const dl = q('.delta'), bueno = (it.delta >= 0) !== !!it.invertir
-            dl.textContent = `${it.delta >= 0 ? '▲' : '▼'} ${Math.abs(it.delta).toFixed(1)}%`; dl.className = 'delta ' + (bueno ? 'up' : 'down')
+            const dl = q('.delta'), hayDelta = it.delta != null && isFinite(it.delta), bueno = (it.delta >= 0) !== !!it.invertir
+            dl.hidden = !hayDelta
+            dl.textContent = hayDelta ? `${it.delta >= 0 ? '▲' : '▼'} ${D.fmt(Math.abs(it.delta), 1)}%` : ''; dl.className = 'delta ' + (hayDelta ? (bueno ? 'up' : 'down') : '')
             q('.sub').textContent = it.sub || ''
-            c.setAttribute('aria-label', `${it.etiqueta}: ${(it.prefijo || '')}${D.fmt(it.valor, it.dec || 0)} ${it.unidad || ''}, ${dl.textContent}`)
-            // mini-línea
-            const s = it.serie || [], lo = Math.min(...s), hi = Math.max(...s), pad = (hi - lo) * .12 || 1
+            c.setAttribute('aria-label', `${it.etiqueta}: ${(it.prefijo || '')}${D.fmt(it.valor, it.dec || 0)} ${it.unidad || ''}${hayDelta ? ', ' + dl.textContent : ''}`)
+            // mini-línea (solo con 2 puntos o más)
+            const s = (it.serie || []).filter((v) => isFinite(v)), mini = q('.mini'); mini.hidden = s.length < 2
+            if (s.length < 2) return
+            const lo = Math.min(...s), hi = Math.max(...s), pad = (hi - lo) * .12 || 1
             const pts = s.map((v, k) => [k / (s.length - 1) * 100, 31 - (v - (lo - pad)) / (hi - lo + pad * 2) * 27])
             const ruta = D.suave(pts)
             q('.linea').setAttribute('d', ruta); q('.rel').setAttribute('d', ruta + 'L100 34L0 34Z')

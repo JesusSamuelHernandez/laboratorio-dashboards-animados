@@ -21,18 +21,25 @@ Se abre con **doble clic** en `index.html` (necesita internet solo para GSAP y l
 ## Widgets y la forma de sus datos
 | `tipo` | Para qué | Datos |
 |---|---|---|
-| `barras` | Columnas con selector de periodo, métrica, orden y vista ampliada | `{ etiquetas[], valores[], unidad, subtitulo }` |
-| `anillos` | Arcos concéntricos + leyenda | `{ total, unidadTotal, items:[{nombre, pct, color}] }` |
+| `barras` | Columnas; periodo, métrica y orden son opcionales (`claves:{periodo,metrica,orden}`); `filtro` para filtrar con clic | `{ etiquetas[], valores[], unidad?, subtitulo?, titulos?[], claves?[] }` |
+| `anillos` | Arcos concéntricos + leyenda (cualquier número de elementos); `filtro` opcional | `{ total?, unidadTotal?, items:[{nombre, pct, color, clave?}] }` |
 | `resumen` | 4 tarjetas: `area`, `palos`, `linea`, `medidor` | `{ area:{valor,unidad,badge,serie[]}, palos:{valor,max,badge,serie[]}, linea:{…}, medidor:{valor,etiqueta} }` |
 | `riego` | Plan con segmentos (progreso por tramos) | `{ plan, titulo, agronomo:{ini,nombre}, total, reg }` |
 | `lista` | Lista de avisos/mensajes | `[{ ini, titulo, texto, hace, tono }]` |
-| `kpi` | Fila de tarjetas con número animado, variación y mini-línea | `{ items:[{ etiqueta, valor, dec, prefijo, unidad, delta, invertir, sub, icono, serie[] }] }` |
-| `tendencia` | Línea grande, varias series, tooltip y leyenda que activa series | `{ subtitulo, unidad, etiquetas[], titulos[], series:[{ nombre, valores[], color, discontinua? }] }` |
-| `tabla` | Filas con barras de progreso, ordenable; clic en fila cambia un filtro | `{ columnas:[{id,titulo,tipo:'id'/'texto'/'barra'}], filas:[{…, campo}] }` (barra: 0-100 o null) |
-| `divergente` | Barras desde un eje central (positivo/negativo) | `{ subtitulo, unidad, items:[{ nombre, valor, campo? }] }` |
+| `kpi` | Fila de tarjetas con número animado; variación, icono y mini-línea opcionales | `{ items:[{ etiqueta, valor, dec?, prefijo?, unidad?, delta?, invertir?, sub?, icono?, serie?[] }] }` |
+| `tendencia` | Línea grande, varias series, tooltip y leyenda; `curva:'auto'/'suave'/'recta'` (con pocos puntos, recta y marcadores); `filtro` opcional | `{ subtitulo?, unidad?, etiquetas[], titulos?[], claves?[], series:[{ nombre, valores[], color, discontinua? }] }` |
+| `tabla` | Filas con barras de progreso, ordenable; `filtro` + `clave` opcionales; ancho por columna | `{ columnas:[{id,titulo,tipo:'id'/'texto'/'barra',ancho?}], filas:[{…}] }` (barra: 0-100 o null) |
+| `divergente` | Barras desde un eje central: valor con signo, o dos valores enfrentados (`izq`/`der`); `filtro` opcional | `{ subtitulo?, unidad?, items:[{ nombre, valor }  o  { nombre, izq, der }, clave? ] }` |
 | `dispersion` | Nube de puntos con tamaño, grupos y línea de tendencia | `{ ejeX, ejeY, grupos:[{id,nombre,color}], puntos:[{ nombre, x, y, r, grupo, campo? }] }` |
-| `calor` | Mapa de calor filas × columnas | `{ subtitulo, unidad, filas[], columnas[], valores[][] }` |
-| `cabecera` | Marca, buscador, selector de campo (`selector:{filtro,opciones}`), usuario | solo config |
+| `calor` | Mapa de calor filas × columnas; escala de color configurable; clic por celda con `filtro` / `filtroColumna` | `{ subtitulo?, unidad?, filas[], columnas[], valores[][], titulosFilas?[], titulosColumnas?[] }` |
+| `cabecera` | Marca (`titulo`, `logo`/`icono`), y opcionales: `buscador`, `campana`, `usuario`, `selector:{filtro,opciones}` | solo config |
+
+## Textos, formato y estados vacíos
+- Todo texto visible (también `aria-label`, `title` y `placeholder`) sale de `DASH.t(clave)`, en **español por defecto**. Se sustituye por widget (`textos:{…}`) o para todo el tablero (`DASH.config.textos`); admite `{variables}`. Las claves están en `DASH.textos` (`nucleo.js`). La demo las deja en inglés desde `config.js` para conservar su aspecto original.
+- Números: `DASH.config.locale` (por defecto `es-MX`); `decimales` en los widgets que lo admiten. Un valor que no es número se muestra «–».
+- Ningún widget lanza con datos vacíos: con `items:[]`, `valores:[]`, etc. muestran «Sin datos» (`textos.sinDatos`).
+- Los widgets del nivel «núcleo» no tienen claves de filtro por defecto: si no pones `filtro`, no filtran.
+- Filtrar con clic: con `filtro:'nombre'` el elemento clicado fija ese filtro y un segundo clic lo quita (`''` = sin filtro; `alternar:false` desactiva el segundo clic). El elemento elegido lleva la clase `fsel` y el resto se atenúa (`hay-sel`). Utilidad: `DASH.alternar(clave, valor)`.
 
 ## Filtros (estado compartido)
 `DASH.estado` guarda los filtros; `DASH.set('campo', 'F02')` los cambia y repinta solo los widgets cuyo `usa` incluye ese filtro.

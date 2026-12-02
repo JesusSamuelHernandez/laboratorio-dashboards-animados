@@ -353,7 +353,7 @@ button { font:inherit; color:inherit; }
 .tabla table { width:100%; border-collapse:collapse; table-layout:fixed; min-width:600px; }
 .tabla th { text-align:left; padding:10px 12px; border-bottom:1px solid rgba(var(--w),.1); font-size:13px; font-weight:600; color:var(--t1); }
 .tabla th.c-barra, .tabla td.c-barra { text-align:center; }
-.tabla th.c-id, .tabla td.c-id { width:72px; } .tabla th.c-texto, .tabla td.c-texto { width:33%; font-size:13px; }
+.tabla th.c-id, .tabla td.c-id { width:72px; } .tabla th.c-texto, .tabla td.c-texto { font-size:13px; }   /* el ancho de cada columna sale de columnas[i].ancho */
 .th { border:0; background:none; cursor:pointer; padding:2px 0; display:inline-flex; align-items:center; gap:6px; color:inherit; font:inherit; font-weight:600; border-radius:8px; }
 .th .ico { width:14px; height:14px; opacity:.45; transition:opacity .2s; }
 .th:hover .ico, .th.on .ico { opacity:1; } .th.on { color:var(--acento-t); }
@@ -515,3 +515,18 @@ button { font:inherit; color:inherit; }
 @media (max-width:720px) { .z-personalizar { right:12px; bottom:12px; } .pers-mu { grid-template-columns:1fr 1fr; } }
 
 @media (prefers-reduced-motion: reduce) { * { transition-duration:.01ms !important; animation-duration:.01ms !important; } }
+
+/* ---- estado vacío y selección por filtro (comunes a los widgets) ---- */
+.est-vacio { display:none; margin:0; padding:28px 12px; text-align:center; color:var(--sub); font-size:13.5px; }
+.sin-datos > .est-vacio { display:block; }
+.sin-datos > :not(header):not(.est-vacio) { display:none !important; }
+.hay-sel .col:not(.fsel) .barra { opacity:.45; }
+.col.fsel .barra { background:linear-gradient(180deg, var(--a1) 0%, var(--a2) 30%, var(--a3) 65%, var(--a4) 100%); box-shadow:0 0 14px var(--acento-glow); }
+.hay-sel .leg:not(.fsel) { opacity:.45; }
+.leg.fsel { box-shadow:inset 0 0 0 1px var(--acento); }
+.hay-sel .cl-c:not(.fsel) { opacity:.55; }
+.cl-c.fsel { outline-color:var(--txt); }
+.hay-sel .dv-f:not(.fsel) { opacity:.6; }
+.tabla tbody.hay-sel tr:not(.fsel) { opacity:.65; }
+.kpi .delta[hidden], .kpi .mini[hidden] { display:none; }
+.tsvg .mk-t { stroke:rgba(var(--pop),.9); stroke-width:1.5; pointer-events:none; }

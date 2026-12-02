@@ -18,7 +18,33 @@
 
   /* ---- utilidades ---- */
   D.h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e }
-  D.fmt = (n, dec = 0) => Number(n).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec })
+  // formato numérico con la configuración regional de DASH.config.locale (por defecto es-MX); un valor que no es número se muestra como «–»
+  D.fmt = (n, dec = 0) => (n == null || n === '' || !isFinite(n) ? '–' : Number(n).toLocaleString(D.config.locale || 'es-MX', { minimumFractionDigits: dec, maximumFractionDigits: dec }))
+
+  /* ---- textos ----
+     Todo texto visible (también aria-label, title y placeholder) sale de aquí, en español por defecto.
+     Se sobrescribe por widget (cfg.textos) o para todo el tablero (DASH.config.textos); admite {variables}. */
+  D.textos = {
+    sinDatos: 'Sin datos', sinValor: 'Sin dato', ampliar: 'Ampliar gráfica', ampliarTabla: 'Ampliar tabla', cerrarAmpliada: 'Cerrar vista ampliada', vistaAmpliada: 'Vista ampliada',
+    buscar: 'Buscar…', buscarEtiqueta: 'Buscar', notificaciones: 'Notificaciones', tema: 'Tema de color', selector: 'Selector', series: 'Series',
+    periodo: 'Periodo', periodoItem: '{n}', ajustes: 'Ajustes de la gráfica', ajustesMenu: 'Ajustes', metrica: 'Métrica', orden: 'Orden', cronologico: 'Cronológico', mayorMenor: 'Mayor a menor',
+    debajo: 'Menos', encima: 'Más', valor: 'Valor', cuadricula: 'Cuadrícula', quitarFiltro: 'Quitar filtro'
+  }
+  D.t = (clave, vars, cfg) => {
+    const c = cfg && cfg.textos && cfg.textos[clave], g = D.config.textos && D.config.textos[clave]
+    const s = c != null ? c : g != null ? g : D.textos[clave] != null ? D.textos[clave] : clave
+    return String(s).replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] != null ? vars[k] : m))
+  }
+  // filtro que se quita con un segundo clic: '' significa «sin filtro»
+  D.alternar = (clave, valor) => D.set(clave, D.estado[clave] === valor ? '' : valor)
+  // estado vacío: oculta el contenido del widget y muestra «Sin datos». Devuelve true si no hay datos (el widget debe salir sin dibujar)
+  D.vacio = (el, cfg, vacio) => {
+    let m = el.querySelector(':scope > .est-vacio')
+    if (!m) { m = D.h('p', 'est-vacio'); m.setAttribute('role', 'status'); el.appendChild(m) }
+    m.textContent = D.t('sinDatos', null, cfg)
+    el.classList.toggle('sin-datos', !!vacio)
+    return !!vacio
+  }
   const NS = 'http://www.w3.org/2000/svg'
   D.svg = (tag, attrs = {}) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e }
 
@@ -132,7 +158,7 @@
 
   D.ampliar = (cfg) => {
     const previo = document.activeElement
-    const fondo = D.h('div', 'modal'); fondo.setAttribute('role', 'dialog'); fondo.setAttribute('aria-modal', 'true'); fondo.setAttribute('aria-label', cfg.titulo || 'Vista ampliada')
+    const fondo = D.h('div', 'modal'); fondo.setAttribute('role', 'dialog'); fondo.setAttribute('aria-modal', 'true'); fondo.setAttribute('aria-label', cfg.titulo || D.t('vistaAmpliada', null, cfg))
     const caja = D.h('section', `w w-${cfg.tipo} vidrio grande`); fondo.appendChild(caja); document.body.appendChild(fondo)
     let hecho
     const cerrar = () => {
