@@ -10,6 +10,7 @@ Se abre con **doble clic** en `index.html` (necesita internet solo para GSAP y l
 | `datos-demo.js` | De dónde salen los datos | **Sí** (o un adaptador a tu API) |
 | `tema.css` (`:root`) | Colores, radios, desenfoque | Solo las variables si quieres otro color |
 | `widgets/*.js` | Cómo se dibuja cada tipo de gráfico | No |
+| `fuentes.js` | Copia del código para el botón «Descargar ZIP» con doble clic (se genera con `node generar-fuentes.mjs`) | No |
 | `nucleo.js` | Estado de filtros, montaje, animaciones | No |
 
 ## Montar un panel nuevo en 3 pasos
@@ -52,8 +53,9 @@ El botón flotante de abajo a la derecha abre un panel (widget `personalizar`, y
 - **Cristal:** opacidad (`--vk`) y desenfoque (`--blur`).
 
 Guardar:
-- **Descargar HTML:** `dashboard-personalizado.html` con tema y valores incrustados (la foto propia va dentro, reducida a 2200 px). Guárdalo en la misma carpeta que `tema.css` y `widgets/`.
-- **Copiar CSS:** solo las variables, para pegarlas al final de `tema.css` (la foto propia no se incluye: usa el HTML).
+- **Descargar ZIP:** baja `dashboard-<tema>.zip` con todo lo necesario para reproducir el aspecto actual en otro proyecto: `index.html` (con el tema y los ajustes incrustados), `tema.css`, `nucleo.js`, `widgets/`, `config.js`, `datos-demo.js`, el fondo (tu foto propia como archivo, o `fondo.jpg`), una copia local de GSAP (`vendor/`), `personalizacion.css` (solo tus ajustes, para usarlos en otro HTML) y un `LEEME.md` con la guía. El panel no viaja en el paquete. Solo la tipografía Inter se sigue pidiendo a Google Fonts.
+- **Copiar CSS:** solo las variables, para pegarlas al final de `tema.css` (la foto propia no se incluye: usa el ZIP).
+- **Abierto con doble clic:** el navegador no deja leer los archivos con `fetch`, así que el ZIP se arma desde `fuentes.js`. Ese archivo se genera con `node generar-fuentes.mjs` (vuelve a ejecutarlo después de editar cualquier archivo del dashboard). Servido por http(s), como en GitHub Pages, no hace falta.
 - Cambiar de tema en la cabecera reinicia los ajustes (cada tema trae su paleta).
 - El tono de la foto sale de `--f-sep`, `--f-sat`, `--f-hue` y `--f-br`; la foto, de `--foto-img`.
 

@@ -3,7 +3,8 @@
               3) fondo: FOTO (elegir una propia + tinte/tono/saturación/brillo) o DEGRADADO (3 colores + base, estilo y ángulo)
               4) cristal (opacidad y desenfoque).
    Todo se aplica en vivo escribiendo variables CSS en <html>.
-   Guardar: «Descargar HTML» (dashboard con los valores incrustados) o «Copiar CSS» (solo las variables).
+   Guardar: «Descargar ZIP» (index.html con los ajustes + tema.css, nucleo.js, widgets/, config.js, datos, fondo, GSAP local, personalizacion.css y LEEME.md)
+            o «Copiar CSS» (solo las variables).
    Al cambiar de tema con el selector de la cabecera los ajustes se reinician (cada tema trae su paleta). */
 (() => {
   const D = window.DASH
@@ -42,6 +43,52 @@
     m = t.match(/^(?:rgb\(?\s*)?(\d{1,3})\s*[,\s]\s*(\d{1,3})\s*[,\s]\s*(\d{1,3})\s*\)?$/)
     if (m) { const c = [+m[1], +m[2], +m[3]]; if (c.every((v) => v <= 255)) return c }
     return null
+  }
+
+  /* ---- ZIP sin dependencias (método «almacenado», sin compresión) ---- */
+  const TABLA_CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0 } return t })()
+  const crc32 = (d) => { let c = 0xFFFFFFFF; for (let i = 0; i < d.length; i++) c = TABLA_CRC[(c ^ d[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0 }
+  const crearZip = (archivos) => {
+    const enc = new TextEncoder(), partes = [], central = [], f = new Date()
+    const dosH = (f.getHours() << 11) | (f.getMinutes() << 5) | (f.getSeconds() >> 1), dosF = ((f.getFullYear() - 1980) << 9) | ((f.getMonth() + 1) << 5) | f.getDate()
+    let desp = 0
+    archivos.forEach(({ ruta, datos }) => {
+      const nom = enc.encode(ruta), crc = crc32(datos), n = datos.length
+      const lh = new DataView(new ArrayBuffer(30))
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true); lh.setUint16(10, dosH, true); lh.setUint16(12, dosF, true)
+      lh.setUint32(14, crc, true); lh.setUint32(18, n, true); lh.setUint32(22, n, true); lh.setUint16(26, nom.length, true); lh.setUint16(28, 0, true)
+      partes.push(new Uint8Array(lh.buffer), nom, datos)
+      const ch = new DataView(new ArrayBuffer(46))
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true); ch.setUint16(12, dosH, true); ch.setUint16(14, dosF, true)
+      ch.setUint32(16, crc, true); ch.setUint32(20, n, true); ch.setUint32(24, n, true); ch.setUint16(28, nom.length, true); ch.setUint32(42, desp, true)
+      central.push(new Uint8Array(ch.buffer), nom)
+      desp += 30 + nom.length + n
+    })
+    const tamC = central.reduce((a, p) => a + p.length, 0), fin = new DataView(new ArrayBuffer(22))
+    fin.setUint32(0, 0x06054b50, true); fin.setUint16(8, archivos.length, true); fin.setUint16(10, archivos.length, true); fin.setUint32(12, tamC, true); fin.setUint32(16, desp, true)
+    return new Blob([...partes, ...central, new Uint8Array(fin.buffer)], { type: 'application/zip' })
+  }
+  const b64aBytes = (b64) => { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u }
+
+  /* ---- lectura de los archivos del proyecto ----
+     1) fetch: funciona cuando la página se sirve por http(s) (GitHub Pages, un servidor local).
+     2) si se abrió con doble clic (file://) el navegador bloquea fetch: se carga fuentes.js, un archivo que contiene el texto de
+        todos los archivos y se genera con «node generar-fuentes.mjs». */
+  const cargarFuentes = () => (window.DASH_FUENTES ? Promise.resolve(window.DASH_FUENTES) : new Promise((ok, mal) => {
+    const s = document.createElement('script'); s.src = 'fuentes.js'; s.dataset.fuentes = '1'
+    s.onload = () => (window.DASH_FUENTES ? ok(window.DASH_FUENTES) : mal(new Error('fuentes.js vacío'))); s.onerror = () => mal(new Error('no se encontró fuentes.js'))
+    document.head.appendChild(s)
+  }))
+  const leerArchivo = async (ruta, binario) => {
+    try {
+      if (location.protocol === 'file:') throw new Error('file')      // el navegador bloquea fetch en file://: se va directo a fuentes.js
+      const r = await fetch(ruta); if (!r.ok) throw new Error(r.status)
+      return binario ? new Uint8Array(await r.arrayBuffer()) : await r.text()
+    } catch (e) {
+      const F = await cargarFuentes(), v = F[ruta]
+      if (v == null) throw new Error(`falta ${ruta} en fuentes.js (vuelve a ejecutar «node generar-fuentes.mjs»)`)
+      return binario ? b64aBytes(v.b64) : v
+    }
   }
 
   D.widgets.personalizar = {
@@ -95,7 +142,7 @@
           </details>
 
           <div class="pers-ac">
-            <button type="button" class="btn primario" id="p-dl">Descargar HTML</button>
+            <button type="button" class="btn primario" id="p-dl">Descargar ZIP</button>
             <button type="button" class="btn" id="p-css">Copiar CSS</button>
             <button type="button" class="btn" id="p-reset">Restablecer</button>
             <span class="pers-st" id="p-st" role="status" aria-live="polite"></span>
@@ -298,22 +345,98 @@
       D.on((k) => { if (k === 'tema') limpiar() })
 
       /* ---------- guardar ---------- */
-      const bloqueCss = () => {
-        const lineas = VARS.filter((k) => inline(k)).map((k) => (/data:/.test(inline(k)) ? `  /* ${k}: foto propia (descarga el HTML para conservarla) */` : `  ${k}:${inline(k)};`))
-        return `:root[data-tema="${ctx.estado.tema}"] {\n${lineas.join('\n') || '  /* sin cambios */'}\n}`
+      // CSS con solo los ajustes del panel (la foto propia va como archivo aparte en el ZIP)
+      const bloqueCss = (conFotoArchivo) => {
+        const lineas = VARS.filter((k) => inline(k)).map((k) => {
+          if (/data:/.test(inline(k))) return conFotoArchivo ? `  ${k}:url("${conFotoArchivo}");` : `  /* ${k}: foto propia (descarga el ZIP para conservarla) */`
+          return `  ${k}:${inline(k)};`
+        })
+        return `:root[data-tema="${ctx.estado.tema}"] {\n${lineas.join('\n') || '  /* sin cambios */'}\n}\n`
       }
-      const construirHtml = () => {
+      const fotoPropia = () => { const m = inline('--foto-img').match(/^url\(\s*["']?data:image\/([a-z0-9.+-]+);base64,([^"')]+)/i); return m ? { ext: m[1].replace('jpeg', 'jpg').replace('svg+xml', 'svg'), b64: m[2] } : null }
+
+      // index.html del paquete: el dashboard sin el panel, con el tema y los ajustes incrustados
+      const construirHtml = ({ fotoArchivo, gsapLocal }) => {
         const c = raiz.cloneNode(true)
         c.setAttribute('data-fijo', ''); c.setAttribute('data-tema', ctx.estado.tema)
         c.querySelectorAll('[class^="z-"]').forEach((z) => { z.innerHTML = '' })     // los widgets se vuelven a montar al abrir el archivo
-        c.querySelectorAll('.modal').forEach((m) => m.remove())
+        c.querySelectorAll('.z-personalizar, .modal, script[data-fuentes], script[src$="personalizar.js"]').forEach((n) => n.remove())
+        if (gsapLocal) c.querySelectorAll('script[src*="gsap"]').forEach((n) => n.setAttribute('src', gsapLocal))
+        if (fotoArchivo) c.style.setProperty('--foto-img', `url("${fotoArchivo}")`)
         return '<!DOCTYPE html>\n' + c.outerHTML
       }
-      q('p-dl').addEventListener('click', () => {
-        const url = URL.createObjectURL(new Blob([construirHtml()], { type: 'text/html' }))
-        const a = D.h('a'); a.href = url; a.download = 'dashboard-personalizado.html'; document.body.appendChild(a); a.click(); a.remove()
-        setTimeout(() => URL.revokeObjectURL(url), 1500)
-        estado('Descargado. Guárdalo en la misma carpeta que tema.css y los widgets para que se vea igual.')
+
+      const lista = (arr) => arr.map((x) => `- \`${x}\``).join('\n')
+      const construirLeeme = ({ tema, archivos, foto, gsapLocal }) => {
+        const vars = VARS.filter((k) => inline(k) && !/data:/.test(inline(k))).map((k) => `| \`${k}\` | \`${inline(k)}\` |`).join('\n')
+        return `# Dashboard «glass» · tema ${tema}
+
+Generado el ${new Date().toLocaleString('es-MX')} desde el panel **Personalizar**.
+Se abre con **doble clic en \`index.html\`**. ${gsapLocal ? 'GSAP va incluido (\`vendor/\`); solo la tipografía Inter se pide a Google Fonts.' : 'Necesita internet para GSAP y la tipografía Inter.'}
+
+## Qué contiene
+${lista(archivos)}
+
+## Cómo está armado
+| Archivo | Qué decide |
+|---|---|
+| \`index.html\` | Estructura de zonas, \`data-tema="${tema}"\` y tus ajustes en el atributo \`style\` de \`<html>\` |
+| \`tema.css\` | Tokens (colores, vidrio, fondo) de los 5 temas y el estilo de todos los widgets |
+| \`personalizacion.css\` | Solo tus ajustes, como CSS (para usar el mismo aspecto en otro HTML) |
+| \`config.js\` | Qué widgets hay y de qué filtros dependen |
+| \`datos-demo.js\` | De dónde salen los datos (aquí son de ejemplo) |
+| \`nucleo.js\`, \`widgets/\` | Motor y gráficas: no hace falta tocarlos |
+
+## Usarlo en otro proyecto
+1. Copia esta carpeta completa (o los archivos que necesites) y ábrela como está.
+2. **Tus datos:** reemplaza \`datos-demo.js\` por funciones que devuelvan la misma forma de datos (o conecta tu API).
+3. **Tus widgets:** edita \`config.js\` (cada entrada es un widget con su zona, su fuente de datos y los filtros que lo repintan).
+4. **Solo el aspecto:** en otro HTML enlaza \`tema.css\` y después \`personalizacion.css\`, y pon \`<html data-tema="${tema}">\`.
+5. Si quitas \`data-fijo\` del \`<html>\`, el selector de tema recordará la elección en el navegador.
+
+## Ajustes aplicados
+${vars ? `| Variable | Valor |\n|---|---|\n${vars}` : 'Ninguno: es el tema tal cual.'}
+
+## Fondo
+${foto ? 'La foto de fondo es la que elegiste (`' + foto + '`); revisa que tengas derechos para usarla.' : 'Si el tema usa foto, `fondo.jpg` es una imagen generada para este proyecto, sin derechos de terceros.'}
+`
+      }
+
+      q('p-dl').addEventListener('click', async () => {
+        const boton = q('p-dl'); boton.disabled = true; estado('Preparando el ZIP…')
+        try {
+          const T = ctx.estado.tema, raizPaq = 'dashboard-' + T + '/', archivos = [], enc = new TextEncoder()
+          const rel = (u) => u && !/^(https?:)?\/\//.test(u) && !u.startsWith('data:')
+          const scripts = [...document.querySelectorAll('script[src]')].map((s) => s.getAttribute('src')), estilos = [...document.querySelectorAll('link[rel="stylesheet"][href]')].map((l) => l.getAttribute('href'))
+          const locales = [...estilos, ...scripts].filter((u) => rel(u) && !/personalizar\.js$/.test(u) && !/fuentes\.js$/.test(u))
+          const mia = fotoPropia(), usaFoto = !/gradient/.test(prop('--foto-fondo'))
+          const fotoArchivo = mia ? 'fondo-personal.' + mia.ext : null
+
+          // GSAP: se intenta incluir una copia local para que el paquete funcione sin internet
+          let gsapLocal = null
+          const cdn = scripts.find((u) => /gsap/.test(u) && !rel(u))
+          if (cdn) { try { const r = await fetch(cdn); if (r.ok) { archivos.push({ ruta: 'vendor/gsap.min.js', datos: new Uint8Array(await r.arrayBuffer()) }); gsapLocal = 'vendor/gsap.min.js' } } catch (e) {} }
+
+          for (const u of locales) {
+            let t = await leerArchivo(u, false)
+            if (/(^|\/)config\.js$/.test(u)) t = t.split('\n').filter((l) => !/id:\s*'personalizar'/.test(l)).join('\n')   // el panel no viaja en el paquete
+            archivos.push({ ruta: u, datos: enc.encode(t) })
+          }
+          if (mia) archivos.push({ ruta: fotoArchivo, datos: b64aBytes(mia.b64) })
+          else if (usaFoto) archivos.push({ ruta: 'fondo.jpg', datos: await leerArchivo('fondo.jpg', true) })
+
+          archivos.push({ ruta: 'personalizacion.css', datos: enc.encode(`/* Ajustes del panel Personalizar. Enlázalo después de tema.css y pon <html data-tema="${T}">. */\n` + bloqueCss(fotoArchivo)) })
+          archivos.unshift({ ruta: 'index.html', datos: enc.encode(construirHtml({ fotoArchivo, gsapLocal })) })
+          archivos.push({ ruta: 'LEEME.md', datos: enc.encode(construirLeeme({ tema: T, archivos: archivos.map((a) => a.ruta).concat('LEEME.md'), foto: fotoArchivo, gsapLocal })) })
+
+          const blob = crearZip(archivos.map((a) => ({ ruta: raizPaq + a.ruta, datos: a.datos })))
+          const url = URL.createObjectURL(blob)
+          const a = D.h('a'); a.href = url; a.download = `dashboard-${T}.zip`; document.body.appendChild(a); a.click(); a.remove()
+          setTimeout(() => URL.revokeObjectURL(url), 2000)
+          estado(`Descargado dashboard-${T}.zip (${archivos.length} archivos, ${Math.round(blob.size / 1024)} KB). Descomprímelo y abre index.html.`)
+        } catch (e) {
+          estado('No se pudo crear el ZIP: ' + e.message)
+        } finally { boton.disabled = false }
       })
       q('p-css').addEventListener('click', () => {
         const css = bloqueCss(), fallo = () => { q('p-fbt').value = css; q('p-fb').hidden = false; q('p-fbt').focus(); q('p-fbt').select(); estado('') }
