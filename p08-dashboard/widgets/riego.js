@@ -6,7 +6,7 @@
   D.widgets.riego = {
     montar(el, cfg, ctx) {
       el.classList.add('riego')
-      const E = Object.assign({ plan: 'Irrigation plan', zonas: 'Zones irrigated', responsable: 'Agronomist' }, cfg.etiquetas)
+      const E = Object.assign({ plan: 'Plan de riego', zonas: 'Zonas regadas', responsable: 'Agrónomo' }, cfg.etiquetas)
       el.innerHTML = `
         <div class="top">
           <div><small class="plan"></small><b class="tit"></b></div>

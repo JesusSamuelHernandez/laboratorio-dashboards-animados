@@ -1,16 +1,16 @@
 /* Widget LISTA · mensajes recientes.
    Datos: [{ ini, titulo, texto, hace, tono:'lima'|'gris'|undefined }]
-   Interacción: «View all» despliega el resto; clic en un mensaje lo marca como leído. */
+   Interacción: «Ver todo» despliega el resto; clic en un mensaje lo marca como leído. */
 (() => {
   const D = window.DASH
   D.widgets.lista = {
     montar(el, cfg, ctx) {
       el.classList.add('lista')
-      el.innerHTML = `<header class="enc"><h2>${cfg.titulo}</h2><button type="button" class="ver" aria-expanded="false">View all</button></header><div class="msgs" role="list"></div>`
+      el.innerHTML = `<header class="enc"><h2>${cfg.titulo}</h2><button type="button" class="ver" aria-expanded="false">Ver todo</button></header><div class="msgs" role="list"></div>`
       const msgs = el.querySelector('.msgs'), ver = el.querySelector('.ver'), N = cfg.visibles || 3
       let abierto = false, leidos = new Set(), n = 0
       const altura = () => { const k = abierto ? msgs.children.length : Math.min(N, msgs.children.length); msgs.style.maxHeight = ((k ? msgs.children[0].offsetHeight : 0) * k + (k - 1) * 2 + 2) + 'px' }
-      ver.addEventListener('click', () => { abierto = !abierto; ver.textContent = abierto ? 'Show less' : 'View all'; ver.setAttribute('aria-expanded', abierto); altura() })
+      ver.addEventListener('click', () => { abierto = !abierto; ver.textContent = abierto ? 'Ver menos' : 'Ver todo'; ver.setAttribute('aria-expanded', abierto); altura() })
       return {
         actualizar(lista) {
           msgs.innerHTML = ''

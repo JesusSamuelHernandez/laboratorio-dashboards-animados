@@ -15,7 +15,7 @@
   const V_FONDO = ['--foto-img', '--foto-fondo', '--f-sep', '--f-sat', '--f-hue', '--foto-br', '--fg-a', '--fg-b', '--fg-c', '--fg-base', '--fg-ang', '--fg-estilo']
   const V_VIDRIO = ['--vk', '--blur']
   const VARS = [...V_COLOR, ...V_COMP, ...V_FONDO, ...V_VIDRIO]
-  const COMP = [['c2', 'Secundario', 'Anillo 2, series, mapa de calor'], ['c3', 'Terciario', 'Anillo 3, serie de la temporada anterior'], ['g', 'Barras sin resaltar', 'Harvest Forecast y tarjetas'], ['ambar', 'Nivel medio', 'Barras ámbar de la tabla, meta'], ['neg', 'Nivel bajo', 'Barras negativas y alertas']]
+  const COMP = [['c2', 'Secundario', 'Anillo 2, series, mapa de calor'], ['c3', 'Terciario', 'Anillo 3, serie de la temporada anterior'], ['g', 'Barras sin resaltar', 'Cosecha estimada y tarjetas'], ['ambar', 'Nivel medio', 'Barras ámbar de la tabla, meta'], ['neg', 'Nivel bajo', 'Barras negativas y alertas']]
 
   /* ---- color ---- */
   const hexToRgb = (h) => { h = h.replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)] }

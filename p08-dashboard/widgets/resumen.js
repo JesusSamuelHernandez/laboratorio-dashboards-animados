@@ -34,10 +34,10 @@
   D.widgets.resumen = {
     montar(el, cfg, ctx) {
       el.classList.add('resumen')
-      const E = Object.assign({ area: 'Avg. NDVI', palos: 'Pivots running', linea: 'Soil moisture', medidor: 'Crop health' }, cfg.etiquetas)
+      const E = Object.assign({ area: 'NDVI promedio', palos: 'Pivotes activos', linea: 'Humedad del suelo', medidor: 'Salud del cultivo' }, cfg.etiquetas)
       const IC = Object.assign({ area: 'hoja', palos: 'medidor', linea: 'gota', medidor: 'medidor' }, cfg.iconos)
       el.innerHTML = `
-        <header class="enc" style="align-items:center"><h2>${cfg.titulo}</h2><div class="ctls"><button type="button" class="btn amp" aria-label="${ctx.grande ? 'Cerrar' : 'Ampliar resumen'}">${ctx.grande ? D.ic.cerrar : D.ic.flecha}</button></div></header>
+        <header class="enc" style="align-items:center"><h2>${cfg.titulo}</h2><div class="ctls"><button type="button" class="btn amp" aria-label="${ctx.grande ? 'Cerrar vista ampliada' : 'Ampliar resumen'}">${ctx.grande ? D.ic.cerrar : D.ic.flecha}</button></div></header>
         <div class="rej">
           <div class="mosaico t t-ndvi"><div class="fila"><span>${E.area}</span>${D.ic[IC.area]}</div><div class="val"><strong><span class="n">0</span><small class="u"></small></strong><span class="badge"></span></div><div class="graf2"></div></div>
           <div class="mosaico t t-piv"><div class="fila"><span>${E.palos}</span>${D.ic[IC.palos]}</div><div class="val"><strong><span class="n">0</span></strong><span class="badge"></span></div><div class="graf2"><div class="palos"></div><div class="maxl"><span></span></div></div></div>
@@ -74,7 +74,7 @@
         actualizar(d) {
           const nd = d.area; nN.textContent = nd.valor.toFixed(2); q('.t-ndvi .u').textContent = nd.unidad || ''; q('.t-ndvi .badge').textContent = nd.badge; lineaN(nd.serie)
           const pv = d.palos; D.animarNumero(q('.t-piv .n'), pv.valor, 0, .6); q('.t-piv .badge').textContent = pv.badge
-          sp = pv.serie; mp = pv.max; maxl.style.top = '18%'; maxl.querySelector('span').textContent = 'Max ' + mp
+          sp = pv.serie; mp = pv.max; maxl.style.top = '18%'; maxl.querySelector('span').textContent = 'Máx. ' + mp
           palos.querySelectorAll('.palo').forEach((p, i) => { p.querySelector('i').style.height = (Math.max(.08, (sp[i] || 0) / mp) * 78) + '%' }); marcarPalos()
           const hu = d.linea; nH.textContent = hu.valor; q('.t-hum .u').textContent = hu.unidad || ''; q('.t-hum .badge').textContent = hu.badge; lineaH(hu.serie)
           const sa = d.medidor; D.animarNumero(med.querySelector('.num b'), sa.valor, 0, 1, '%'); med.querySelector('.num small').textContent = (sa.etiqueta || '').toUpperCase()
