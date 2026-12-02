@@ -65,7 +65,7 @@
           }
           primera = false
           h += `<path class="ln${s.discontinua ? ' disc' : ''}" d="${ruta}" style="stroke:${s.color}"/>`
-          if (marcas) h += pts.map((p) => `<circle class="mk-t" cx="${p[0]}" cy="${p[1]}" r="3" style="fill:${s.color}"/>`).join('')
+          if (marcas) h += pts.map((p) => `<circle class="dsh-marca" cx="${p[0]}" cy="${p[1]}" r="3" style="fill:${s.color}"/>`).join('')
         })
         h += `<line class="vl" y1="${M.t}" y2="${M.t + ih}"/>` + vis.map(({ s }) => `<circle class="hp" r="5" style="fill:${s.color}"/>`).join('')
         svg.innerHTML = h

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es" data-tema="verde">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Muestrario de widgets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="tema.css" />
+<style>
+  /* Solo la presentación de esta página: cada widget se muestra con datos de ejemplo, vacío, con 1 elemento y con 40. */
+  .mu { position:relative; z-index:1; max-width:1500px; margin:0 auto; padding:clamp(12px,1.8vw,26px); }
+  .mu-barra { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:18px; }
+  .mu-barra h1 { margin:0; font-size:22px; font-weight:600; flex:1; }
+  .mu-barra select { height:40px; padding:0 12px; border-radius:12px; border:0; background:var(--ctl); color:var(--t1); font:inherit; }
+  .mu h2.mu-t { margin:34px 0 4px; font-size:18px; font-weight:600; }
+  .mu p.mu-n { margin:0 0 14px; color:var(--sub); font-size:13px; }
+  .mu-casos { display:grid; grid-template-columns:repeat(auto-fill, minmax(420px, 1fr)); gap:14px; }
+  .mu-caso > small { display:block; margin:0 0 6px 6px; color:var(--sub); font-size:12px; }
+  .mu-caso .w { min-height:200px; } .mu-caso .cab { padding:0; }
+  .mu-sel { margin:6px 0 0 6px; font-size:12px; color:var(--sub); }
+</style>
+</head>
+<body>
+  <div class="foto" aria-hidden="true"></div>
+  <div class="mu">
+    <div class="mu-barra">
+      <h1>Muestrario de widgets <small style="color:var(--sub);font-weight:400" id="mu-ver"></small></h1>
+      <label style="color:var(--t1);font-size:13px">Tema <select id="mu-tema"><option value="verde">Verde</option><option value="naranja">Naranja</option><option value="azul">Azul claro</option><option value="grafito">Grafito</option><option value="niebla">Niebla</option></select></label>
+    </div>
+    <div id="mu-caja"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="nucleo.js"></script>
+  <script src="widgets/barras.js"></script>
+  <script src="widgets/anillos.js"></script>
+  <script src="widgets/kpi.js"></script>
+  <script src="widgets/tendencia.js"></script>
+  <script src="widgets/tabla.js"></script>
+  <script src="widgets/divergente.js"></script>
+  <script src="widgets/calor.js"></script>
+  <script src="widgets/cabecera.js"></script>
+  <script src="widgets/_plantilla.js"></script>
+  <script>
+  (() => {
+    const D = window.DASH, N = (n, f) => Array.from({ length: n }, (_, i) => f(i))
+    const COL = ['var(--acento)', 'var(--c2)', 'var(--c3)', '#a78bfa', '#f472b6', '#34d399', '#facc15']
+    D.estado.demo = ''; D.estado.mu_p = 6; D.estado.mu_o = 'tiempo'
+    fetch('VERSION').then((r) => r.text()).then((t) => { document.getElementById('mu-ver').textContent = 'v' + t.trim() }).catch(() => {})
+    document.getElementById('mu-tema').addEventListener('change', (e) => { document.documentElement.dataset.tema = e.target.value })
+
+    // un caso = n elementos (0 = vacío). Las funciones devuelven la forma de datos de cada widget (ver CONTRATOS.md)
+    const W = [
+      { tipo: 'kpi', nota: 'Solo etiqueta y valor son obligatorios; delta, serie, icono y sub son opcionales.', cfg: { sinVidrio: true },
+        datos: (n, completo) => ({ items: N(n, (i) => (completo ? { etiqueta: 'Indicador ' + (i + 1), icono: 'barras', valor: 1200 + i * 310, unidad: 'u', delta: (i % 2 ? -1 : 1) * (2 + i), sub: 'vs. periodo anterior', serie: N(12, (k) => 5 + Math.sin(k + i) * 2 + k * .3) } : { etiqueta: 'Indicador ' + (i + 1), valor: 10 + i })) }) },
+      { tipo: 'barras', nota: 'Controles (periodo, métrica, orden) solo si se les da clave; filtro por clic.', cfg: { titulo: 'Barras', filtro: 'demo', claves: { periodo: 'mu_p', orden: 'mu_o' }, periodos: [3, 6, 12], usa: [] },
+        datos: (n) => ({ subtitulo: 'Unidades por mes', unidad: 'u', etiquetas: N(n, (i) => 'M' + (i + 1)), valores: N(n, (i) => 4 + ((i * 7) % 11)) }) },
+      { tipo: 'tendencia', nota: 'Con 6 puntos o menos se dibuja con tramos rectos y marcadores.', cfg: { titulo: 'Tendencia', filtro: 'demo' },
+        datos: (n) => ({ subtitulo: 'Dos series', unidad: 'pts', etiquetas: N(n, (i) => 'P' + (i + 1)), series: n ? [{ nombre: 'Actual', valores: N(n, (i) => 10 + i * 2 + (i % 3)), color: COL[0] }, { nombre: 'Anterior', valores: N(n, (i) => 8 + i * 1.6), color: COL[1] }] : [] }) },
+      { tipo: 'tabla', nota: 'Ancho por columna; filas con valor null muestran «Sin dato».', cfg: { titulo: 'Tabla', filtro: 'demo', clave: 'nombre' },
+        datos: (n) => ({ columnas: [{ id: 'nombre', titulo: 'Nombre', tipo: 'texto', ancho: '40%' }, { id: 'a', titulo: 'Avance', tipo: 'barra' }, { id: 'b', titulo: 'Calidad', tipo: 'barra' }], filas: N(n, (i) => ({ nombre: 'Elemento ' + (i + 1), a: (i * 17) % 100, b: i % 3 ? (i * 29) % 100 : null })) }) },
+      { tipo: 'calor', nota: 'Escala de color configurable (escala: [colores]); clic por celda.', cfg: { titulo: 'Calor', filtro: 'demo', cadaEtiqueta: 1 },
+        datos: (n) => ({ subtitulo: 'Filas × columnas', unidad: 'u', filas: N(n, (i) => 'F' + (i + 1)), columnas: N(n ? 8 : 0, (i) => 'C' + (i + 1)), valores: N(n, (r) => N(8, (c) => (r + 1) * (c + 1) % 17)) }) },
+      { tipo: 'divergente', nota: 'Modo valor con signo (abajo) o dos valores enfrentados (izq / der).', cfg: { titulo: 'Divergente', filtro: 'demo' },
+        datos: (n, completo, dos) => ({ subtitulo: dos ? 'Dos valores' : 'Valor con signo', unidad: dos ? '' : '%', items: N(n, (i) => (dos ? { nombre: 'Grupo ' + (i + 1), izq: 20 + (i * 7) % 40, der: 15 + (i * 11) % 45 } : { nombre: 'Elemento ' + (i + 1), valor: i % 2 ? (i * 3) % 20 : -((i * 3) % 20) })) }), dos: true },
+      { tipo: 'anillos', nota: 'Cualquier número de elementos: los radios se calculan.', cfg: { titulo: 'Anillos', filtro: 'demo' },
+        datos: (n) => ({ total: 1000, unidadTotal: 'Total', items: N(n, (i) => ({ nombre: 'Categoría ' + (i + 1), pct: Math.max(8, 70 - i * 9), color: COL[i % COL.length] })) }) },
+      { tipo: 'cabecera', nota: 'Buscador, campana y usuario solo aparecen si se piden.', cfg: { sinVidrio: true }, casos: [['Mínima', { titulo: 'Mi tablero' }], ['Completa', { titulo: 'Mi tablero', punto: true, icono: 'hoja', buscador: { filtro: 'busca' }, campana: true, usuario: { ini: 'AB', nombre: 'Ana B.', rol: 'Analista' }, selector: { filtro: 'demo', etiqueta: 'Elemento', opciones: [['', 'Todos'], ['a', 'Opción A'], ['b', 'Opción B']] } }]] },
+      { tipo: 'plantilla', nota: 'widgets/_plantilla.js: el punto de partida de un widget propio (clic fija el filtro; segundo clic lo quita).', cfg: { titulo: 'Plantilla', filtro: 'demo' },
+        datos: (n) => ({ subtitulo: 'Una barra por elemento', items: N(n, (i) => ({ nombre: 'Elemento ' + (i + 1), valor: 20 + ((i * 13) % 70) })) }) }
+    ]
+
+    const caja = document.getElementById('mu-caja')
+    W.forEach((w) => {
+      const sec = D.h('section', null, `<h2 class="mu-t">${w.tipo}</h2><p class="mu-n">${w.nota}</p><div class="mu-casos"></div>`)
+      const casos = sec.querySelector('.mu-casos'); caja.appendChild(sec)
+      const lista = w.casos || [['Datos de ejemplo', 3, true], ['Vacío', 0], ['1 elemento', 1], ['40 elementos', 40]].concat(w.dos ? [['Dos valores', 6, false, true]] : [])
+      lista.forEach((c, k) => {
+        const caso = D.h('div', 'mu-caso', `<small>${w.casos ? c[0] : c[0]}</small>`), el = D.h(w.cfg.sinVidrio ? 'div' : 'section', 'w w-' + w.tipo + (w.cfg.sinVidrio ? '' : ' vidrio'))
+        caso.appendChild(el); casos.appendChild(caso)
+        const id = 'mu_' + w.tipo + '_' + k
+        let cfg
+        if (w.casos) cfg = Object.assign({ id, tipo: w.tipo }, w.cfg, c[1])
+        else { D.datos[id] = () => w.datos(c[1], c[2], c[3]); cfg = Object.assign({ id, tipo: w.tipo, fuente: id }, w.cfg, { usa: ['demo'] }) }
+        try { D.instanciar(cfg, el) } catch (e) { el.textContent = 'Error: ' + e.message; console.error(e) }
+      })
+    })
+  })()
+  </script>
+</body>
+</html>

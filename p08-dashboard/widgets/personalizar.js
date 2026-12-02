@@ -361,7 +361,7 @@
       const construirHtml = ({ fotoArchivo, gsapLocal, fuenteSistema, permitidos }) => {
         const c = raiz.cloneNode(true)
         c.setAttribute('data-fijo', ''); c.setAttribute('data-tema', ctx.estado.tema)
-        c.querySelectorAll('[class^="z-"]').forEach((z) => { z.innerHTML = '' })     // los widgets se vuelven a montar al abrir el archivo
+        const app = c.querySelector('.app'); if (app) app.innerHTML = ''; c.querySelectorAll('style#dash-zonas').forEach((n) => n.remove())     // zonas y widgets los vuelve a crear DASH.montar al abrir el archivo
         c.querySelectorAll('.z-personalizar, .modal, script[data-fuentes], script[src$="personalizar.js"]').forEach((n) => n.remove())
         // lo que inyectan herramientas de desarrollo (Live Server, Vite, BrowserSync…) no viaja: solo scripts propios, GSAP y el arranque DASH.montar
         c.querySelectorAll('script').forEach((n) => { const u = n.getAttribute('src'); if (u ? !(permitidos.includes(u) || /gsap/.test(u)) : !/^\s*DASH\.montar\(/.test(n.textContent)) n.remove() })
@@ -392,7 +392,10 @@ ${lista(archivos)}
 | \`personalizacion.css\` | Solo tus ajustes, como CSS (para usar el mismo aspecto en otro HTML) |
 | \`config.js\` | Qué widgets hay y de qué filtros dependen |
 | \`datos-demo.js\` | De dónde salen los datos (aquí son de ejemplo) |
-| \`nucleo.js\`, \`widgets/\` | Motor y gráficas: no hace falta tocarlos |
+| \`nucleo.js\`, \`widgets/\` | Motor y gráficas: no hace falta tocarlos. Los widgets propios van en \`widgets/propios/\` (plantilla: \`widgets/_plantilla.js\`) |
+| \`CONTRATOS.md\`, \`INTEGRACION.md\`, \`CLASES.md\`, \`CAMBIOS.md\`, \`VERSION\` | Qué acepta cada widget, cómo conectar tus datos, clases reservadas, cambios y versión |
+| \`muestrario.html\` | Todos los widgets con datos de ejemplo, vacíos, de 1 elemento y de 40 |
+| \`manifiesto.json\` | Versión y orden de carga de los scripts |
 
 ## Usarlo en otro proyecto
 1. Copia esta carpeta completa (o los archivos que necesites) y ábrela como está.
@@ -433,6 +436,11 @@ ${foto ? 'La foto de fondo es la que elegiste (`' + foto + '`); revisa que tenga
           if (mia) archivos.push({ ruta: fotoArchivo, datos: b64aBytes(mia.b64) })
           else if (usaFoto) archivos.push({ ruta: 'fondo.jpg', datos: await leerArchivo('fondo.jpg', true) })
 
+          // documentación, muestrario y plantilla de widget propio (la lista y la versión salen de manifiesto.json)
+          let man = { version: '', extras: [] }
+          try { man = JSON.parse(await leerArchivo('manifiesto.json', false)) } catch (e) {}
+          for (const x of man.extras || []) { try { archivos.push({ ruta: x, datos: enc.encode(await leerArchivo(x, false)) }) } catch (e) { /* un extra que falte no impide el ZIP */ } }
+          archivos.push({ ruta: 'manifiesto.json', datos: enc.encode(JSON.stringify({ version: man.version, tema: T, generado: new Date().toISOString(), carga: locales.filter((u) => !/personalizar\.js$/.test(u)), extras: man.extras || [] }, null, 2) + '\n') })
           archivos.push({ ruta: 'personalizacion.css', datos: enc.encode(`/* Ajustes del panel Personalizar. Enlázalo después de tema.css y pon <html data-tema="${T}">. */\n` + bloqueCss(fotoArchivo)) })
           archivos.unshift({ ruta: 'index.html', datos: enc.encode(construirHtml({ fotoArchivo, gsapLocal, fuenteSistema, permitidos: locales })) })
           archivos.push({ ruta: 'LEEME.md', datos: enc.encode(construirLeeme({ tema: T, archivos: archivos.map((a) => a.ruta).concat('LEEME.md'), foto: fotoArchivo, gsapLocal, fuenteSistema })) })

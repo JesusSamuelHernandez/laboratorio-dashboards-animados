@@ -134,7 +134,7 @@ button { font:inherit; color:inherit; }
 .btn { border:0; cursor:pointer; background:var(--ctl); box-shadow:inset 0 1px 0 rgba(var(--wh),.06); color:var(--t1); height:44px; min-width:44px; padding:0 14px; border-radius:15px; display:inline-grid; place-items:center; transition:background .2s, transform .15s; }
 .btn:hover { background:rgba(var(--w),.16); }
 .btn:active { transform:scale(.96); }
-.btn:focus-visible, .col:focus-visible, .leg:focus-visible, .seg:focus-visible, .msg:focus-visible, .chip:focus-visible, .rail button:focus-visible, .mk:focus-visible { outline:2px solid var(--acento); outline-offset:2px; }
+.btn:focus-visible, .col:focus-visible, .leg:focus-visible, .seg:focus-visible, .msg:focus-visible, .chip:focus-visible { outline:2px solid var(--acento); outline-offset:2px; }
 .btn[aria-pressed="true"], .btn.on { background:color-mix(in srgb, var(--acento) 18%, transparent); color:var(--acento-t); }
 .btn svg, .ico { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
 .pill { display:inline-flex; align-items:center; gap:10px; }
@@ -276,30 +276,6 @@ button { font:inherit; color:inherit; }
 .muestra { width:12px; height:12px; border-radius:50%; display:inline-block; flex:0 0 auto; box-shadow:0 0 0 2px rgba(var(--w),.18); }
 .tsel .menu [role="option"] { display:flex; align-items:center; gap:10px; }
 
-/* ---------- mapa ---------- */
-.mapa { position:relative; min-height:330px; }
-.mapa .capa-calor { position:absolute; inset:0; pointer-events:none; }
-.mapa .calor { position:absolute; width:34%; aspect-ratio:1; margin:-17% 0 0 -17%; border-radius:50%; filter:blur(24px); transition:opacity .6s, background .6s; mix-blend-mode:screen; }
-.rail { position:absolute; left:6px; top:50%; transform:translateY(-50%); z-index:2; display:flex; flex-direction:column; gap:6px; padding:10px 8px; border-radius:30px; background:rgba(var(--pop),.62); backdrop-filter:blur(16px); box-shadow:inset 0 0 0 1px rgba(var(--w),.07); }
-.rail button { width:40px; height:40px; border:0; border-radius:50%; background:none; color:var(--t2); cursor:pointer; display:grid; place-items:center; transition:background .2s, color .2s; }
-.rail button:hover { background:rgba(var(--w),.1); color:#fff; }
-.rail button.on { background:var(--acento); color:var(--on-acento); box-shadow:0 0 16px var(--acento-glow); }
-.mk { position:absolute; transform:translate(-50%, -50%); border:0; background:none; cursor:pointer; padding:0; display:flex; flex-direction:column; align-items:center; gap:6px; transition:opacity .3s, filter .3s; }
-.mk .et { font-size:11.5px; font-weight:500; padding:4px 10px; border-radius:999px; white-space:nowrap; color:var(--t1); background:rgba(var(--pop),.5); backdrop-filter:blur(8px); }
-.mk .et em { font-style:normal; color:var(--sub); margin-left:4px; }
-.mk .pt { width:10px; height:10px; border-radius:50%; background:var(--t1); box-shadow:0 0 0 4px rgba(var(--w),.12); }
-.mk.on .et { color:var(--on-acento); background:var(--acento); box-shadow:0 0 18px var(--acento-glow); }
-.mk.on .pt { background:var(--on-acento); box-shadow:0 0 0 4px var(--acento), 0 0 20px var(--acento-glow); }
-.mk.off { opacity:.25; filter:blur(1px); }
-.mk.on .contorno { opacity:1; }
-.contorno { position:absolute; left:50%; top:100%; width:120px; height:150px; margin:-52px 0 0 -60px; border-radius:50%; border:2px solid var(--acento); box-shadow:0 0 24px var(--acento-glow), inset 0 0 26px color-mix(in srgb, var(--acento-glow) 55%, transparent); opacity:0; transition:opacity .4s; pointer-events:none; }
-.chips { position:absolute; right:10px; top:52%; transform:translateY(-50%); display:flex; flex-direction:column; align-items:flex-start; gap:8px; z-index:2; }
-.chip { border:0; cursor:pointer; padding:8px 16px; border-radius:999px; font-size:13px; font-weight:500; color:var(--t1); background:rgba(var(--pop),.62); backdrop-filter:blur(12px); box-shadow:inset 0 0 0 1px rgba(var(--w),.07); transition:background .2s, color .2s; }
-.chip:hover { background:rgba(var(--pop),.8); }
-.chip.on { background:var(--acento); color:var(--on-acento); box-shadow:0 0 16px var(--acento-glow); }
-.escala { position:absolute; left:46px; bottom:12px; font-size:10.5px; color:rgba(var(--w),.75); display:flex; align-items:center; gap:8px; }
-.escala i { display:block; width:60px; height:5px; border:1px solid rgba(var(--w),.7); border-top:0; }
-
 /* ---------- KPI ---------- */
 .kpi-rej { display:grid; grid-template-columns:repeat(auto-fit, minmax(165px, 1fr)); gap:14px; }
 .vidrio.kpi { padding:16px 18px 0; border-radius:24px; display:flex; flex-direction:column; min-height:150px; overflow:hidden; transition:transform .25s, box-shadow .25s; outline:none; }
@@ -414,17 +390,15 @@ button { font:inherit; color:inherit; }
 .cl-esc { display:flex; align-items:center; gap:10px; margin-top:14px; font-size:11.5px; color:var(--sub); justify-content:flex-end; }
 .cl-esc i { width:150px; height:8px; border-radius:8px; background:linear-gradient(90deg, rgba(var(--w),.05), var(--c2), var(--c-alto)); }
 
-/* ---------- distribución ---------- */
-.app { position:relative; z-index:1; min-height:100svh; padding:clamp(12px, 1.8vw, 26px); display:grid; grid-template-rows:auto 1fr; gap:14px; max-width:1560px; margin:0 auto; }
+/* ---------- distribución ----------
+   La posición de cada zona NO está aquí: sale de DASH.config.zonas (config.js) y DASH.montar la escribe en <style id="dash-zonas">.
+   Aquí solo está lo que no depende de la disposición. */
+.app { position:relative; z-index:1; min-height:100svh; padding:clamp(12px, 1.8vw, 26px); display:flex; flex-direction:column; gap:14px; max-width:1560px; margin:0 auto; }
 .grid { display:grid; gap:14px; grid-template-columns:repeat(12, minmax(0, 1fr)); align-content:start; }
 .grid > div { display:flex; flex-direction:column; min-width:0; } .grid > div > .w { flex:1; }
-.z-kpis { grid-column:1 / -1; grid-row:1; }
-.z-tend { grid-column:1 / 9; grid-row:2; }
-.z-cosecha { grid-column:1 / 6; grid-row:3; } .z-mezcla { grid-column:6 / 9; grid-row:3; }
-.z-lateral { grid-column:9 / 13; grid-row:2 / 4; gap:14px; }
-.z-tabla { grid-column:1 / 8; grid-row:4; } .z-dive { grid-column:8 / 13; grid-row:4; }
-.z-disp { grid-column:1 / 6; grid-row:5; } .z-calor { grid-column:6 / 13; grid-row:5; }
-.z-lateral > .resumen { flex:0 0 auto; } .z-lateral > .lista { flex:1; }
+.zona-multi { gap:14px; } .zona-multi > .w { flex:0 0 auto; } .zona-multi > .w:last-child { flex:1; }
+/* apilamiento: cada tarjeta de vidrio crea su propio contexto (backdrop-filter), así que la que tiene un menú abierto se sube sobre las demás */
+.w:has(.menu.abierto) { z-index:40; }
 
 /* ---------- vista ampliada ---------- */
 .modal { position:fixed; inset:0; z-index:100; display:grid; place-items:center; padding:3vw; background:rgba(var(--velo),.6); backdrop-filter:blur(6px); }
@@ -436,15 +410,10 @@ button { font:inherit; color:inherit; }
 
 /* ---------- responsive ---------- */
 @media (max-width:1180px) {
-  .grid { grid-template-columns:repeat(2, minmax(0, 1fr)); }
-  .grid > div { grid-column:1 / -1 !important; grid-row:auto !important; }
-  .grid > .z-cosecha, .grid > .z-mezcla, .grid > .z-dive, .grid > .z-disp { grid-column:auto !important; }
-  .z-lateral { display:grid; grid-template-columns:1fr 1fr; } .z-lateral > .resumen { grid-column:1 / 3; }
+  .grid > .zona-multi { display:grid; grid-template-columns:1fr 1fr; } .zona-multi > .w:first-child { grid-column:1 / -1; }   /* el resto de la disposición lo genera DASH.montar */
 }
 @media (max-width:720px) {
-  .grid { grid-template-columns:minmax(0,1fr); }
-  .grid > div { grid-column:1 !important; }
-  .z-lateral { display:flex; }
+  .grid > .zona-multi { display:flex; }
   .cab { flex-wrap:wrap; } .busca { order:5; flex:1 1 100%; } .usr b, .usr small { display:none; } .usr { padding:5px; }
   .enc { flex-wrap:wrap; } .vidrio { padding:18px; } .vidrio.kpi { padding:14px 16px 0; }
   .riego .top { flex-wrap:wrap; } .riego .top b { white-space:normal; } .medidor .num b { font-size:24px; }
@@ -529,4 +498,10 @@ button { font:inherit; color:inherit; }
 .hay-sel .dv-f:not(.fsel) { opacity:.6; }
 .tabla tbody.hay-sel tr:not(.fsel) { opacity:.65; }
 .kpi .delta[hidden], .kpi .mini[hidden] { display:none; }
-.tsvg .mk-t { stroke:rgba(var(--pop),.9); stroke-width:1.5; pointer-events:none; }
+.tsvg .dsh-marca { stroke:rgba(var(--pop),.9); stroke-width:1.5; pointer-events:none; }
+
+/* ---- widget de plantilla (widgets/_plantilla.js): clases con prefijo dsh- ---- */
+.dsh-plantilla .dsh-fila { display:grid; grid-template-columns:90px 1fr auto; gap:12px; align-items:center; padding:7px 10px; border-radius:12px; cursor:pointer; font-size:13px; color:var(--t1); }
+.dsh-plantilla .dsh-fila.fsel { background:color-mix(in srgb, var(--acento) 9%, transparent); }
+.dsh-plantilla .dsh-cuerpo { display:flex; flex-direction:column; gap:4px; margin-top:12px; }
+.hay-sel .dsh-fila:not(.fsel) { opacity:.6; }

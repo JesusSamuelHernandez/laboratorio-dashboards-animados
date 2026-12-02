@@ -8,8 +8,8 @@
    tema     (opcional) sustituye variables CSS: { acento:'#7ad0ff', ... }
    widgets  lista en orden; cada uno:
      id       nombre único
-     tipo     nombre del widget (barras, anillos, resumen, riego, lista, cabecera)
-     zona     contenedor de la cuadrícula: cabecera | kpis | tend | cosecha | mezcla | lateral | tabla | dive | disp | calor
+     tipo     nombre del widget (kpi, barras, tendencia, anillos, tabla, divergente, calor, cabecera; de ejemplo: resumen, riego, lista, dispersion)
+     zona     nombre de una zona definida en `zonas` (más abajo)
      fuente   función de DASH.datos que le entrega los datos
      usa      filtros que, al cambiar, lo vuelven a pintar
    ============================================================ */
@@ -19,7 +19,14 @@ DASH.config = {
   locale: 'es-MX',                                   // formato de números (por defecto es-MX)
   // Textos del tablero: sustituyen a los de serie (que ya están en español). Aquí solo se personaliza el selector de periodo.
   textos: { periodoItem: 'Próximos {n} meses' },
-  estado: { campo: 'F03', periodo: 12, metrica: 'toneladas', orden: 'tiempo', capa: 'NDVI', busqueda: '' },
+  // Dónde va cada widget (la posición ya no está en tema.css). Una columna = 1/12 del ancho; medio:'mitad' = ocupa media fila en pantallas medianas.
+  zonas: {
+    cabecera: { arriba: true }, personalizar: { flotante: true },
+    kpis: { col: '1 / -1', fila: 1 }, tend: { col: '1 / 9', fila: 2 }, lateral: { col: '9 / 13', fila: '2 / 4' },
+    cosecha: { col: '1 / 6', fila: 3, medio: 'mitad' }, mezcla: { col: '6 / 9', fila: 3, medio: 'mitad' },
+    tabla: { col: '1 / 8', fila: 4 }, dive: { col: '8 / 13', fila: 4, medio: 'mitad' }, disp: { col: '1 / 6', fila: 5, medio: 'mitad' }, calor: { col: '6 / 13', fila: 5 }
+  },
+  estado: { campo: 'F03', periodo: 12, metrica: 'toneladas', orden: 'tiempo', busqueda: '' },
   widgets: [
     { id: 'cabecera', tipo: 'cabecera', zona: 'cabecera', sinVidrio: true, titulo: 'Verdan', punto: true, icono: 'hoja', campana: true, buscador: { filtro: 'busqueda', placeholder: 'Buscar campos, pivotes, cultivos…' }, usuario: { ini: 'AP', nombre: 'Ana P.', rol: 'Gerente agrícola' },
       selector: { filtro: 'campo', etiqueta: 'Campo', opciones: [['F01', 'Campo 01 · Soya'], ['F02', 'Campo 02 · Maíz'], ['F03', 'Campo 03 · Trigo'], ['F04', 'Campo 04 · Soya']] } },

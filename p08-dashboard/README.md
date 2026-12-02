@@ -6,16 +6,22 @@ Se abre con **doble clic** en `index.html` (necesita internet solo para GSAP y l
 ## Qué archivo toca qué
 | Archivo | Qué decide | ¿Se cambia para otro proyecto? |
 |---|---|---|
-| `config.js` | Qué widgets hay, títulos, filtros iniciales, de qué datos viven | **Sí** |
+| `config.js` | Qué widgets hay, **en qué zona va cada uno** (`zonas`), títulos, filtros iniciales, textos | **Sí** |
 | `datos-demo.js` | De dónde salen los datos | **Sí** (o un adaptador a tu API) |
 | `tema.css` (`:root`) | Colores, radios, desenfoque | Solo las variables si quieres otro color |
-| `widgets/*.js` | Cómo se dibuja cada tipo de gráfico | No |
+| `widgets/*.js` | Los widgets del catálogo (nivel A: se adaptan por configuración) | No |
+| `widgets/ejemplos/` | Widgets de dominio de ejemplo (nivel B): `resumen`, `riego`, `lista`, `dispersion` | Cópialos y cámbialos |
+| `widgets/_plantilla.js` | Punto de partida para escribir un widget propio (nivel C) | Cópiala |
+| `CONTRATOS.md`, `INTEGRACION.md`, `CLASES.md`, `CAMBIOS.md`, `VERSION`, `manifiesto.json` | Qué acepta cada widget, cómo conectar tus datos, clases reservadas, cambios, versión y orden de carga | No (léelos) |
+| `muestrario.html` | Todos los widgets con datos de ejemplo, vacíos, de 1 y de 40 elementos | No |
 | `fuentes.js` | Copia del código para el botón «Descargar ZIP» con doble clic (se genera con `node generar-fuentes.mjs`) | No |
 | `nucleo.js` | Estado de filtros, montaje, animaciones | No |
 
+Documentación: **`CONTRATOS.md`** (qué datos y opciones tiene cada widget, zonas y cómo escribir un widget propio) e **`INTEGRACION.md`** (el patrón de datos con `DASH.filtrar` y `DASH.contar`).
+
 ## Montar un panel nuevo en 3 pasos
-1. **Copia `ventas.html`** (es la plantilla más corta). Deja solo los `<script>` de los widgets que uses y las zonas (`<div class="z-…">`) que necesites. Ajusta las áreas de la cuadrícula en el `<style>`.
-2. **Escribe tu `config.js`** (mira `ventas-config.js`): una entrada por widget con `tipo`, `zona`, `fuente` y `usa` (los filtros que lo repintan). Cambia el color con `tema: { acento, a1…a4, 'acento-glow' }`.
+1. **Copia `ventas.html`** (es la plantilla más corta). Deja solo los `<script>` de los widgets que uses; el HTML solo lleva `<div class="app"></div>`: las zonas las crea `DASH.montar` a partir de `config.zonas`.
+2. **Escribe tu `config.js`** (mira `ventas-config.js`): `zonas` (dónde va cada cosa), y una entrada por widget con `tipo`, `zona`, `fuente` y `usa` (los filtros que lo repintan). Cambia el color con `tema: { acento, a1…a4, 'acento-glow' }`.
 3. **Escribe tus datos** (mira `ventas-datos.js` o `adaptador-ejemplo.js`): una función por `fuente` que reciba el estado de los filtros y devuelva la forma que pide su widget. Puede devolver una Promesa.
 
 ## Widgets y la forma de sus datos

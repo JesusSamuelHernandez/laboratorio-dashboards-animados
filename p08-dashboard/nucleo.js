@@ -136,6 +136,13 @@
     return { abrir, cerrar }
   }
 
+  /* ---- utilidades de datos (el patrón de INTEGRACION.md) ----
+     reglas: { nombreDelFiltro: 'campoDeLaFila' }. D.filtrar aplica los filtros activos del estado (un filtro vacío '' no filtra);
+     con `excluir` se salta el filtro del propio eje del widget, para que la barra elegida no haga desaparecer a las demás: solo se resalta. */
+  D.filtrar = (filas, estado, reglas, excluir) => filas.filter((f) => Object.keys(reglas).every((k) => k === excluir || estado[k] == null || estado[k] === '' || f[reglas[k]] === estado[k]))
+  // suma por categoría conservando el orden de aparición: devuelve [[valorDelCampo, suma], …]; `valor(fila)` por defecto cuenta 1
+  D.contar = (filas, campo, valor) => { const m = new Map(); filas.forEach((f) => m.set(f[campo], (m.get(f[campo]) || 0) + (valor ? +valor(f) || 0 : 1))); return [...m] }
+
   D.instanciar = (cfg, el, opc = {}) => {
     const W = D.widgets[cfg.tipo]
     if (!W) { el.textContent = `Widget «${cfg.tipo}» no registrado`; return null }
@@ -188,13 +195,37 @@
       poner(D.estado.tema); D.on((k, v) => { if (k === 'tema') poner(v) })
     }
     if (cfg.tema) { const s = document.documentElement.style; for (const k in cfg.tema) s.setProperty('--' + k, cfg.tema[k]) }
-    const zonas = {}
+    /* zonas: dónde va cada widget. Se definen en config.zonas; si la página no trae el contenedor .z-<nombre>, se crea aquí.
+         cabecera: { arriba: true }                 encima de la cuadrícula, a todo el ancho
+         kpis:     { col: '1 / -1', fila: 1 }       dentro de la cuadrícula (grid-column / grid-row)
+         ayuda:    { flotante: true }               fuera del flujo (la posiciona el CSS del propio widget)
+       Opciones por zona de cuadrícula: medio:'mitad' (en pantallas medianas ocupa una columna de dos en vez de todo el ancho). */
+    const Z = cfg.zonas || {}, usadas = new Set(cfg.widgets.map((w) => w.zona))
+    let grid = raiz.querySelector('.grid'); if (!grid) { grid = D.h('main', 'grid'); raiz.appendChild(grid) }
+    const zona = (n) => {
+      let z = raiz.querySelector('.z-' + n); if (z) return z
+      const def = Z[n] || {}; z = D.h('div', 'z-' + n)
+      if (def.flotante) raiz.appendChild(z); else if (def.arriba) raiz.insertBefore(z, grid); else grid.appendChild(z)
+      return z
+    }
+    const punto = cfg.puntos || {}, MEDIO = punto.medio || 1180, CHICO = punto.chico || 720
+    const regla = (n) => { const d = Z[n]; return `.z-${n}{${d.col ? `grid-column:${d.col};` : ''}${d.fila ? `grid-row:${d.fila};` : ''}}` }
+    const enGrid = Object.keys(Z).filter((n) => usadas.has(n) && !Z[n].arriba && !Z[n].flotante)
+    let css = ''
+    if (cfg.columnas) css += `.grid{grid-template-columns:${typeof cfg.columnas === 'number' ? `repeat(${cfg.columnas},minmax(0,1fr))` : cfg.columnas}}`
+    css += enGrid.map(regla).join('')
+    css += `@media (max-width:${MEDIO}px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid>div{grid-column:1/-1;grid-row:auto}`
+      + enGrid.filter((n) => Z[n].medio === 'mitad').map((n) => `.grid>.z-${n}{grid-column:auto}`).join('') + '}'
+    css += `@media (max-width:${CHICO}px){.grid{grid-template-columns:minmax(0,1fr)}.grid>div{grid-column:1}}`
+    let est = document.getElementById('dash-zonas'); if (!est) { est = document.createElement('style'); est.id = 'dash-zonas'; document.head.appendChild(est) }
+    est.textContent = css
     cfg.widgets.forEach((w) => {
-      const z = zonas[w.zona] || (zonas[w.zona] = raiz.querySelector('.z-' + w.zona))
-      if (!z) { console.warn('Zona sin contenedor:', w.zona); return }
+      const z = zona(w.zona)
+      if (!Z[w.zona]) console.warn('Zona sin definir en config.zonas:', w.zona)
       const el = D.h(w.sinVidrio ? 'div' : 'section', `w w-${w.tipo}` + (w.sinVidrio ? '' : ' vidrio')); el.dataset.id = w.id
       z.appendChild(el); D.instanciar(w, el)
     })
+    grid.querySelectorAll(':scope > div').forEach((z) => z.classList.toggle('zona-multi', z.children.length > 1))
     if (window.gsap && !D.reduce) {
       gsap.from(raiz.querySelectorAll('.w'), { y: 26, opacity: 0, duration: .9, stagger: .07, ease: 'power3.out', clearProps: 'all' })
     }

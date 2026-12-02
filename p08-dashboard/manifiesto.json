@@ -1,0 +1,30 @@
+{
+  "version": "1.0.0",
+  "carga": [
+    "tema.css",
+    "nucleo.js",
+    "widgets/barras.js",
+    "widgets/anillos.js",
+    "widgets/ejemplos/resumen.js",
+    "widgets/ejemplos/riego.js",
+    "widgets/ejemplos/lista.js",
+    "widgets/kpi.js",
+    "widgets/tendencia.js",
+    "widgets/tabla.js",
+    "widgets/divergente.js",
+    "widgets/ejemplos/dispersion.js",
+    "widgets/calor.js",
+    "widgets/cabecera.js",
+    "config.js",
+    "datos-demo.js"
+  ],
+  "extras": [
+    "VERSION",
+    "CAMBIOS.md",
+    "CONTRATOS.md",
+    "INTEGRACION.md",
+    "CLASES.md",
+    "muestrario.html",
+    "widgets/_plantilla.js"
+  ]
+}
