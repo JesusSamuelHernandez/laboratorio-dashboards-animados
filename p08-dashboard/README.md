@@ -61,7 +61,7 @@ Para crear uno nuevo: copia un bloque, cambia los valores y añade su entrada en
 ## Panel «Personalizar»
 El botón flotante de abajo a la derecha abre un panel (widget `personalizar`, ya incluido en `index.html`) con cuatro secciones plegables. Todo se ve en vivo y se recuerda en el navegador:
 - **Color de acento:** muestras, HEX/RGB, selector nativo, tono-saturación-claridad y degradado de las barras.
-- **Colores complementarios:** secundario (`--c2`), terciario (`--c3`), barras sin resaltar (`--g1…g4`), nivel medio (`--ambar`) y nivel bajo (`--neg`). «Automático» los recalcula desde el acento.
+- **Colores complementarios:** secundario (`--c2`), terciario (`--c3`), cuarto a sexto (`--c4…c6`: la paleta de 6 categorías), barras sin resaltar (`--g1…g4`), nivel medio (`--ambar`) y nivel bajo (`--neg`). «Automático» los recalcula desde el acento.
 - **Fondo:** **Foto** (elegir una propia, con tinte, tono, saturación y brillo) o **Degradado** (manchas, lineal o radial, con 3 colores, base y ángulo).
 - **Cristal:** opacidad (`--vk`) y desenfoque (`--blur`).
 

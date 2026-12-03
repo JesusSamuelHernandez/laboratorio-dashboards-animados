@@ -14,7 +14,7 @@
   --on-a1:#10200c;             /* texto sobre el acento claro (--a1) */
   --c-alto:var(--a1);            /* extremo «alto» del mapa de calor */
   /* ---- series y estados ---- */
-  --c2:#3e9e66; --c3:#f4f6f1;  /* colores secundarios de las series (maíz, trigo) */
+  --c2:#3e9e66; --c3:#f4f6f1; --c4:#5ec8e0; --c5:#b48cf2; --c6:#f08fb5;  /* colores secundarios de las series; --c4, --c5 y --c6 completan la paleta de 6 categorías (acento, c2…c6) */
   --neg:#ff9a85; --neg-d:#c94a3a; --ambar:#e8b84a; --ambar-d:#c58a1c;
   /* ---- texto ---- */
   --txt:#eef2ea; --t1:#dfe6db; --t2:#a5b2a3; --sub:#8c998b; --eje:#5b695e; --mes:#616e63;
@@ -52,7 +52,7 @@
 :root[data-tema="naranja"] {
   --acento:#ff9d42; --acento-2:#f07f1c; --a1:#ffd9a8; --a2:#ffbf70; --a3:#ff9f45; --a4:#f07f1c;
   --acento-glow:rgba(255,150,60,.5); --acento-t:#ffd9a8; --on-acento:#2a1405; --on-a1:#2a1405; --c-alto:#ffd9a8;
-  --c2:#e0502f; --c3:#f7efe6; --neg:#ff7b7b; --neg-d:#c93a3a; --ambar:#ffd15c; --ambar-d:#d89a12;
+  --c2:#e0502f; --c3:#f7efe6; --c4:#2fb3a4; --c5:#8f7cf0; --c6:#6aa0ff; --neg:#ff7b7b; --neg-d:#c93a3a; --ambar:#ffd15c; --ambar-d:#d89a12;
   --txt:#f7efe6; --t1:#e9ddd0; --t2:#b9a999; --sub:#a39384; --eje:#7a6b5e; --mes:#85766a;
   --pop:30,20,14; --velo:10,5,2; --modal-a:56,36,24; --modal-b:18,10,6;
   --vidrio-a:78,48,28; --vidrio-b:24,13,7; --vidrio-c:18,10,5; --va:.44; --vb:.58; --vc:.62;
@@ -66,7 +66,7 @@
   color-scheme:light;
   --acento:#2f6bff; --acento-2:#2554d6; --a1:#a9c2ff; --a2:#78a0ff; --a3:#4a7dff; --a4:#2a5be0;
   --acento-glow:rgba(47,107,255,.32); --acento-t:#1d4fd8; --on-acento:#ffffff; --on-a1:#102a66; --c-alto:#1d4fd8;
-  --c2:#19a7c9; --c3:#22345c; --neg:#e5483a; --neg-d:#c23326; --ambar:#e49a0c; --ambar-d:#c27f00;
+  --c2:#19a7c9; --c3:#22345c; --c4:#7b61d9; --c5:#2da36b; --c6:#d6558c; --neg:#e5483a; --neg-d:#c23326; --ambar:#e49a0c; --ambar-d:#c27f00;
   --txt:#14233f; --t1:#2a3a58; --t2:#56657f; --sub:#66748e; --eje:#8793ab; --mes:#7b87a0;
   --w:20,40,90; --wh:255,255,255; --pop:255,255,255; --velo:215,225,245; --modal-a:255,255,255; --modal-b:244,248,255;
   --sh:40,70,140;
@@ -85,7 +85,7 @@
   color-scheme:dark;
   --acento:#f2f2f2; --acento-2:#a8a8a8; --a1:#ffffff; --a2:#e4e4e4; --a3:#c4c4c4; --a4:#9a9a9a;
   --acento-glow:rgba(255,255,255,.16); --acento-t:#ffffff; --on-acento:#111113; --on-a1:#111113; --c-alto:#ffffff; --pos:#34d399;
-  --c2:#8c8c91; --c3:#4e4e53; --neg:#ff5d62; --neg-d:#c93b40; --ambar:#e0b341; --ambar-d:#b78d1c;
+  --c2:#8c8c91; --c3:#4e4e53; --c4:#6fb3ff; --c5:#8fd18a; --c6:#d79bf0; --neg:#ff5d62; --neg-d:#c93b40; --ambar:#e0b341; --ambar-d:#b78d1c;
   --txt:#f3f3f4; --t1:#d8d8da; --t2:#a2a2a7; --sub:#8b8b90; --eje:#6c6c72; --mes:#78787e;
   --w:255,255,255; --wh:255,255,255; --pop:22,22,24; --velo:0,0,0; --modal-a:26,26,28; --modal-b:16,16,18; --sh:0,0,0; --sh-a:.5;
   --vidrio-a:24,24,26; --vidrio-b:21,21,23; --vidrio-c:18,18,20; --va:.96; --vb:.96; --vc:.96; --blur:0px;
@@ -102,7 +102,7 @@
   color-scheme:light;
   --acento:#161c3d; --acento-2:#161c3d; --a1:#707bad; --a2:#434e86; --a3:#262f61; --a4:#161c3d;
   --acento-glow:rgba(22,28,61,.26); --acento-t:#161c3d; --on-acento:#ffffff; --on-a1:#ffffff; --c-alto:#161c3d; --pos:#16a06a;
-  --c2:#5b8fba; --c3:#8896ae; --neg:#d9534f; --neg-d:#b23c38; --ambar:#d99a1e; --ambar-d:#b67c0c;
+  --c2:#5b8fba; --c3:#8896ae; --c4:#7a6bd6; --c5:#3fa88f; --c6:#d4709a; --neg:#d9534f; --neg-d:#b23c38; --ambar:#d99a1e; --ambar-d:#b67c0c;
   --txt:#141b3a; --t1:#2a3456; --t2:#56617f; --sub:#68728d; --eje:#8c97ad; --mes:#7f8aa1;
   --w:22,28,61; --wh:255,255,255; --pop:255,255,255; --velo:196,212,226; --modal-a:255,255,255; --modal-b:238,244,250; --sh:70,98,135; --sh-a:.22;
   --vidrio-a:255,255,255; --vidrio-b:248,251,254; --vidrio-c:241,247,252; --va:.58; --vb:.48; --vc:.52; --blur:18px;

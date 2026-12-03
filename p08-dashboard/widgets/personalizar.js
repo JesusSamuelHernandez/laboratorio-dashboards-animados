@@ -11,11 +11,11 @@
   const WHITE = [255, 255, 255], BLACK = [0, 0, 0]
   const MUESTRAS = [['Lima', '#c4ee6a'], ['Naranja', '#ff9d42'], ['Azul', '#2f6bff'], ['Turquesa', '#19c3b2'], ['Violeta', '#8b6bff'], ['Rosa', '#ff5c8a']]
   const V_COLOR = ['--acento', '--acento-2', '--a1', '--a2', '--a3', '--a4', '--acento-glow', '--acento-t', '--c-alto', '--on-acento', '--on-a1']
-  const V_COMP = ['--c2', '--c3', '--g1', '--g2', '--g3', '--g4', '--ambar', '--ambar-d', '--neg', '--neg-d', '--p-manual']
+  const V_COMP = ['--c2', '--c3', '--c4', '--c5', '--c6', '--g1', '--g2', '--g3', '--g4', '--ambar', '--ambar-d', '--neg', '--neg-d', '--p-manual']
   const V_FONDO = ['--foto-img', '--foto-fondo', '--f-sep', '--f-sat', '--f-hue', '--foto-br', '--fg-a', '--fg-b', '--fg-c', '--fg-base', '--fg-ang', '--fg-estilo']
   const V_VIDRIO = ['--vk', '--blur']
   const VARS = [...V_COLOR, ...V_COMP, ...V_FONDO, ...V_VIDRIO]
-  const COMP = [['c2', 'Secundario', 'Anillo 2, series, mapa de calor'], ['c3', 'Terciario', 'Anillo 3, serie de la temporada anterior'], ['g', 'Barras sin resaltar', 'Cosecha estimada y tarjetas'], ['ambar', 'Nivel medio', 'Barras ámbar de la tabla, meta'], ['neg', 'Nivel bajo', 'Barras negativas y alertas']]
+  const COMP = [['c2', 'Secundario', 'Anillo 2, series, mapa de calor'], ['c3', 'Terciario', 'Anillo 3, serie de la temporada anterior'], ['c4', 'Cuarto', 'Cuarta categoría (cuadrícula, series)'], ['c5', 'Quinto', 'Quinta categoría'], ['c6', 'Sexto', 'Sexta categoría'], ['g', 'Barras sin resaltar', 'Cosecha estimada y tarjetas'], ['ambar', 'Nivel medio', 'Barras ámbar de la tabla, meta'], ['neg', 'Nivel bajo', 'Barras negativas y alertas']]
 
   /* ---- color ---- */
   const hexToRgb = (h) => { h = h.replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)] }
@@ -157,9 +157,9 @@
 
       /* ---------- estado ---------- */
       const st = { hex: '#c4ee6a', h: 80, s: .7, l: .7, grad: 22, vk: 100, blur: 26, br: 100,
-        c2: '#3e9e66', c3: '#f4f6f1', g: '#858c85', ambar: '#e8b84a', neg: '#ff9a85',
+        c2: '#3e9e66', c3: '#f4f6f1', c4: '#5ec8e0', c5: '#b48cf2', c6: '#f08fb5', g: '#858c85', ambar: '#e8b84a', neg: '#ff9a85',
         modo: 'foto', foto: false, sep: 0, hue: 0, sat: 110, estilo: 'manchas', ang: 160, ga: '#1f3a22', gb: '#14281a', gc: '#0b1a10', gbase: '#08120a' }
-      const man = { c2: false, c3: false, g: false, ambar: false, neg: false }
+      const man = { c2: false, c3: false, c4: false, c5: false, c6: false, g: false, ambar: false, neg: false }
       const tocado = { color: false, comp: false, fondo: false, vidrio: false }
       const cs = () => getComputedStyle(raiz)
       const prop = (k) => cs().getPropertyValue(k).trim()
@@ -174,7 +174,7 @@
       }
       const leer = () => {
         setHex(col('--acento', st.hex))
-        st.c2 = col('--c2', st.c2); st.c3 = col('--c3', st.c3); st.g = col('--g3', st.g); st.ambar = col('--ambar', st.ambar); st.neg = col('--neg', st.neg)
+        st.c2 = col('--c2', st.c2); st.c3 = col('--c3', st.c3); st.c4 = col('--c4', st.c4); st.c5 = col('--c5', st.c5); st.c6 = col('--c6', st.c6); st.g = col('--g3', st.g); st.ambar = col('--ambar', st.ambar); st.neg = col('--neg', st.neg)
         const m = inline('--p-manual').split(/\s+/); Object.keys(man).forEach((k) => { man[k] = m.includes(k) })
         st.vk = Math.round((parseFloat(prop('--vk')) || 1) * 100); st.blur = Math.round(parseFloat(prop('--blur')) || 26); st.br = Math.round((parseFloat(prop('--foto-br')) || 1) * 100)
         st.sep = Math.round((parseFloat(prop('--f-sep')) || 0) * 100); st.hue = Math.round(((parseFloat(prop('--f-hue')) || 0) % 360 + 360) % 360); st.sat = Math.round((parseFloat(prop('--f-sat')) || 1) * 100)
@@ -204,10 +204,12 @@
           poner('--acento-t', txt); poner('--c-alto', txt)
           poner('--on-acento', contraste(WHITE, rgb) >= 3 ? '#ffffff' : hsl(st.h, .5, .1)); poner('--on-a1', hsl(st.h, .55, .12))
           if (!man.c2) { st.c2 = hsl(st.h + 55, .55, osc ? .45 : .42); poner('--c2', st.c2) }
+          ;[['c4', 130], ['c5', 205], ['c6', 285]].forEach(([k, d]) => { if (!man[k]) { st[k] = hsl(st.h + d, .55, osc ? .55 : .45); poner('--' + k, st[k]) } })   // cuarto a sexto: desde el acento, repartidos por el círculo de color
         }
         if (tocado.comp) {
           if (man.c2) poner('--c2', st.c2)
           if (man.c3) poner('--c3', st.c3)
+          ;['c4', 'c5', 'c6'].forEach((k) => { if (man[k]) poner('--' + k, st[k]) })
           if (man.g) { const b = hexToRgb(st.g); poner('--g1', rgbToHex(mezcla(b, .6, WHITE))); poner('--g2', rgbToHex(mezcla(b, .3, WHITE))); poner('--g3', st.g); poner('--g4', rgbToHex(mezcla(b, .25, BLACK))) }
           if (man.ambar) { poner('--ambar', st.ambar); poner('--ambar-d', rgbToHex(mezcla(hexToRgb(st.ambar), .25, BLACK))) }
           if (man.neg) { poner('--neg', st.neg); poner('--neg-d', rgbToHex(mezcla(hexToRgb(st.neg), .3, BLACK))) }
@@ -279,7 +281,7 @@
       // complementarios
       COMP.forEach(([k]) => ligar('k-' + k, (hex) => cambiar('comp', () => { st[k] = hex; man[k] = true })))
       q('p-auto').addEventListener('click', () => {
-        quitar(['--c2', '--c3', '--g1', '--g2', '--g3', '--g4', '--ambar', '--ambar-d', '--neg', '--neg-d', '--p-manual'])
+        quitar(['--c2', '--c3', '--c4', '--c5', '--c6', '--g1', '--g2', '--g3', '--g4', '--ambar', '--ambar-d', '--neg', '--neg-d', '--p-manual'])
         Object.keys(man).forEach((k) => { man[k] = false }); tocado.comp = false; leer(); if (tocado.color) aplicar(); else { pintarUI(); guardar() }
         estado('Colores complementarios en automático.')
       })

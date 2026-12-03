@@ -47,7 +47,7 @@
   <script>
   (() => {
     const D = window.DASH, N = (n, f) => Array.from({ length: n }, (_, i) => f(i))
-    const COL = ['var(--acento)', 'var(--c2)', 'var(--c3)', '#a78bfa', '#f472b6', '#34d399', '#facc15']
+    const COL = ['var(--acento)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--c6)']   // la paleta de 6 categorías del tema
     D.estado.demo = ''; D.estado.mu_p = 6; D.estado.mu_o = 'tiempo'; D.estado.mu_a = 'norte'; D.estado.mu_b = ''
     fetch('VERSION').then((r) => r.text()).then((t) => { document.getElementById('mu-ver').textContent = 'v' + t.trim() }).catch(() => {})
     document.getElementById('mu-tema').addEventListener('change', (e) => { document.documentElement.dataset.tema = e.target.value })

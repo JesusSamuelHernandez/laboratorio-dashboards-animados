@@ -6,7 +6,7 @@
    Con items:[] o con todo en cero muestra «Sin datos». */
 (() => {
   const D = window.DASH
-  const COLORES = ['var(--acento)', 'var(--c2)', 'var(--c3)', 'var(--ambar)', 'var(--neg)', 'var(--sub)']
+  const COLORES = ['var(--acento)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--c6)']   // la paleta de 6 categorías del tema
 
   // reparte `total` cuadros entre las partes (método del resto mayor); devuelve la cantidad de cuadros de cada parte
   const repartir = (partes, total) => {

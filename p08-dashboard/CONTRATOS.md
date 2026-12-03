@@ -19,6 +19,9 @@ Qué recibe cada widget, qué opciones acepta y cómo se comporta. Para ver todo
 - **Textos:** todo texto visible (también `aria-label`, `title`, `placeholder`) sale de `DASH.t(clave)`. Se cambia por widget con `textos: { clave: '…' }` o para todo el tablero con `DASH.config.textos`. Las claves están en `DASH.textos` (`nucleo.js`) y admiten `{variables}`.
 - **Números:** `DASH.config.locale` (por defecto `es-MX`) y `decimales` en los widgets que lo admiten. Lo que no es número se muestra «–».
 
+## Colores de categorías y series
+Para distinguir categorías o series usa los tokens del tema, no colores fijos: `var(--acento)`, `var(--c2)`, `var(--c3)`, `var(--c4)`, `var(--c5)`, `var(--c6)` (los seis se distinguen entre sí en cada tema). Así cambian solos con el tema y con el panel Personalizar. `--ambar` (nivel medio) y `--neg` (nivel bajo) son colores con significado: no los uses como categorías.
+
 ## Entrada de `config.widgets`
 
 | Campo | Para qué |
